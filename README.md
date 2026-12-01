@@ -37,6 +37,17 @@ Aynı klasörde ikinci bir PowerShell aç ve arka plan işçisini başlat.
 .\.venv\Scripts\python.exe -m agency demo
 ```
 
+
+### Neural English narration (Kokoro)
+
+Optional local service: [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI). Start its CPU or GPU image using an audited release tag and bind only to loopback (replace TAG with the selected release):
+
+```powershell
+docker run --rm -p 127.0.0.1:8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:TAG
+```
+
+In Brand identity, set the English narrator to `kokoro:am_adam`, `kokoro:am_michael` or `kokoro:bm_george` and approve the new brand and strategy. Generate a new project. The worker requests WAV audio from the local speech endpoint; it does not silently fall back to SAPI. Existing projects retain their approved brand version. No remote speech API is required. Live synthesis must be verified on the production computer.
+
 ## Yapılandırma
 
 Ayarları uygulamayı çalıştıran terminallerin ortam değişkenlerine ekle. Gizli anahtarları işlem ortamında veya işletim sisteminin kimlik bilgileri yöneticisinde sakla. Uygulama ortam dosyalarını otomatik yüklemez.
