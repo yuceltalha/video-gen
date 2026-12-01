@@ -26,6 +26,23 @@ Aynı klasörde ikinci bir PowerShell aç ve arka plan işçisini başlat.
 
 İlk açılışta **Kurulum** bölümündeki önerileri düzenle, marka ve hedef kitleyi onaya gönder ve üretim tercihlerini kaydet. Daha sonra **Konu listesi** bölümüne elle konu ekle veya JSON, CSV ve TXT dosyası içe aktar. Önceliği en yüksek hazır konu bir sonraki projeye atanır. Varsayılan Ollama modelini hazırlamak için `ollama pull qwen2.5:1.5b` çalıştır. Yerel model servisi normal üretimde çalışıyor olmalı.
 
+### Hazır bir JSON senaryosundan üret
+
+1. **Konu listesi** bölümünde `hidden_technology_video_backlog.json` dosyasını seç veya aşağıdaki içe aktarma komutunu çalıştır. Aynı dosyayı ikinci kez içe aktarmak kayıt sayısını artırmaz.
+2. **Kurulum** bölümünde içe aktarılan marka ve hedef kitle alanları doldurulur. Marka ve nişi ayrı ayrı onayla, ardından haftalık stratejiyi onayla. Bu belgedeki anlatıcı `kokoro:am_adam`. Kokoro servisini yerelde çalıştır.
+3. **Konu listesi** bölümünde bir taslağı düzenle veya **Üretime al** düğmesini kullan. Onaylı strateji başına günde bir proje açılır. Uygulama hazır İngilizce sahneleri doğrudan kullanır. Önce iddiaları, video oluştuktan sonra da videoyu onayla.
+4. **Konu listesi** üzerinden taşınabilir taslakları veya projeleri, onayları, maliyetleri ve metrikleri içeren SQLite anlık görüntüsünü indir.
+
+```powershell
+.\.venv\Scripts\python.exe -m agency backlog-validate .\hidden_technology_video_backlog.json
+.\.venv\Scripts\python.exe -m agency backlog-import .\hidden_technology_video_backlog.json
+.\.venv\Scripts\python.exe -m agency backlog-export --output .\studio-backlog.json
+```
+
+`--source-only` yalnız düzenlenebilir taslakları, önceki kaynak sürümlerini ve taşınabilir medya bildirimlerini dışa aktarır. `--output` yeni bir UTF-8 dosyası oluşturur. [JSON sözleşmesi ve çalışma kayıtları](docs/backlog.md)
+
+### Konudan yeni senaryo üret
+
 Ollama ve model seçimini **Sistem ayarları** bölümünden kaydedebilirsin. Bu seçim yeni projelere uygulanır. Claude seçimi tek başına ücretli isteğe izin vermez. Ortam izni, API anahtarı ve onaylı bütçe de gerekir. [Ollama](https://ollama.com/library/qwen2.5:1.5b)
 
 1. **Rakipler** bölümünde hesapları onaya sun. İzinli gözlemleri UTF-8 CSV ile içe aktar veya tek tek gir. Bulunmayan metrikleri boş bırak. **Araştırma** bölümünde hedef kitle önerisi oluştur ve onayla.

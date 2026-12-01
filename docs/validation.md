@@ -20,3 +20,9 @@ Canlı çağrılar operatör kimlik bilgileri ve izni gerektirir. Sağlayıcı h
 - RTX 4070 Ti üzerinde çalışan yerel Ollama ve `qwen2.5:1.5b`, denizaltı internet kabloları için üç konuya özgü sahne üretti. Oluşturulan iddia incelemesi editör onayı bekledi.
 - Üretim ön ayarı, hareketli MP4, ses miksajı, konu içe aktarma, RAG, Ollama yanıt sözleşmesi ve onaylı Postiz taslağı test edildi. Chatterbox bağlantısı ve Pexels/YouTube/Postiz ağ yanıtları test verileriyle sınandı. Chatterbox Turbo ağırlıkları indirme süresi sınırını aştığından gerçek Chatterbox sentezi doğrulanmadı.
 - Mevcut 15 konulu JSON, geçici bir veritabanına içe aktarıldı. Proje dosyası düzenlenmedi ve Git’e eklenmedi.
+
+## Senaryo arşivi entegrasyonu
+
+- 15 kaynak video yerel SQLite veritabanına alındı. İkinci içe aktarma 0 yeni kayıt oluşturdu. Kaynak JSON dosyası ve mevcut operasyonel kayıtlar korundu.
+- `AGENCY_TEST_KOKORO=yes` ile `python -m unittest discover -v` çalıştırıldığında 33 test geçti. Gerçek Kokoro testi kaynak senaryoyu, 1080 × 1920 videoyu, yerel onay kapılarını ve üretilen maliyet, onay ve test metriklerinin dışa aktarılmasını doğruladı.
+- Testler yinelenen kimlikleri, eski sürümlerin yeniden alınmasını, sürüm geçmişinin yeni bir veritabanına aktarılmasını, önceden doldurulan formları ve yerel medya eşleştirmesini de kapsar. Test yayın kaydı izole veritabanına yazıldı. Dış yayın yapılmadı.

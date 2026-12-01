@@ -29,14 +29,20 @@ def cut(db, project_id, revision=None):
     return {**dict(row), "scenes": decode(row["scenes"])}
 
 
-def start_project(db, config, *, now=None):
+def start_project(db, config, *, now=None, topic_id=None):
     strategy = require_approved(db, "strategy")
     if any(by_id(db, strategy["data"][k])["status"] != "approved" for k in ("niche_id", "brand_id")):
         raise RuleError("Approve a strategy for the current brand and audience")
     day = now or datetime.now(ZoneInfo(config.timezone)).date()
     topics = strategy["data"]["topics"]
-    experiment = active_experiment(db, strategy)
-    selected = None if experiment else select_topic(db)
+    if topic_id is not None:
+        selected = db.execute("SELECT * FROM topic_backlog WHERE id=? AND status='ready'", (topic_id,)).fetchone()
+        if not selected:
+            raise RuleError("Üretim için hazır bir konu seç.")
+        experiment = None
+    else:
+        experiment = active_experiment(db, strategy)
+        selected = None if experiment else select_topic(db)
     topic = selected["topic"] if selected else (topics[0] if experiment else topics[day.weekday() % len(topics)])
     row = db.execute(
         """INSERT INTO projects(strategy_id,brand_id,topic,day) VALUES(?,?,?,?)
@@ -44,13 +50,31 @@ def start_project(db, config, *, now=None):
         (strategy["id"], strategy["data"]["brand_id"], topic, day.isoformat())
     ).fetchone()
     if row is None:
+        if topic_id is not None:
+            raise RuleError("Bu strateji için bugün bir proje zaten kuyruğa alınmış.")
         row = db.execute("SELECT id FROM projects WHERE strategy_id=? AND day=?",
                          (strategy["id"], day.isoformat())).fetchone()
     else:
         freeze_options(db, row["id"], selected)
+        if selected:
+            from .backlog import latest, production_plan
+            imported = latest(db, selected["id"])
+            if imported:
+                brand = by_id(db, strategy["data"]["brand_id"])
+                plan, scenes = production_plan(db, imported, brand["data"])
+                if db.execute("SELECT 1 FROM backlog_projects WHERE revision_id=?", (imported["id"],)).fetchone():
+                    raise RuleError("Bu içe aktarma sürümü için zaten proje var.")
+                db.execute("INSERT INTO backlog_projects VALUES (?,?)", (row["id"], imported["id"]))
+                db.execute("UPDATE project_options SET options=? WHERE project_id=?",
+                           (encode({**options(db, row["id"]), **plan}), row["id"]))
+                save_cut(db, row["id"], scenes, f"İçe aktarılan taslak {imported['external_id']} v{imported['number']}",
+                         "import", 0)
+                return row["id"]
         if experiment:
             assign(db, experiment, row["id"])
     project_id = row["id"]
+    if db.execute("SELECT 1 FROM backlog_projects WHERE project_id=?", (project_id,)).fetchone():
+        return project_id
     enqueue(db, "script", f"script:{project_id}", {"project": project_id})
     return project_id
 

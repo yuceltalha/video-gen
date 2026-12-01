@@ -14,6 +14,7 @@ from .db import RuleError, decode, encode, event, setting
 from .editorial import by_id, clean, integer, propose, require_approved
 from .jobs import checkpoint, enqueue
 from .production import assert_video, cut, media_path, project, start_project
+from .studio import options
 
 
 METRICS = ("views", "reach", "watch_seconds", "retention_pct", "engagement", "follower_growth")
@@ -85,10 +86,12 @@ def schedule(db, config, version_id, platform, *, live=False, now=None):
     current = cut(db, scope, data["revision"])
     item = project(db, scope)
     strategy = by_id(db, item["strategy_id"])["data"]
+    plan = options(db, scope)
     package = {
         "platform": channels.PLATFORMS[platform], "version": version_id, "revision": data["revision"],
         "video_sha256": data["sha256"], "captions_sha256": data["captions_sha256"],
-        "metadata": channels.metadata(platform, data["title"], data["synthetic"], data["sources"]),
+        "metadata": channels.metadata(platform, data["title"], data["synthetic"], data["sources"],
+                                      caption=plan.get("publication_caption"), hashtags=plan.get("hashtags", ())),
         "scheduled_at": datetime.fromtimestamp(scheduled, ZoneInfo(config.timezone)).isoformat(),
         "sources": data["sources"], "topic": item["topic"], "format": strategy["format"],
         "hook": current["scenes"][0]["title"], "mode": mode, "music": data.get("music"),
@@ -357,7 +360,18 @@ def tick(store):
         if setting(db, "daily_production", False):
             strategy = require_current_strategy(db)
             if strategy and strategy["data"]["week"] == (now.date() - timedelta(days=now.weekday())).isoformat():
-                start_project(db, store.config, now=now.date())
+                db.execute("SAVEPOINT daily_production")
+                try:
+                    start_project(db, store.config, now=now.date())
+                except RuleError as exc:
+                    db.execute("ROLLBACK TO daily_production")
+                    reason = str(exc)
+                    logged = db.execute("""SELECT 1 FROM events WHERE name='production.blocked'
+                                           AND json_extract(detail,'$.day')=?
+                                           AND json_extract(detail,'$.reason')=? LIMIT 1""", (day, reason)).fetchone()
+                    if not logged:
+                        event(db, "production.blocked", day=day, reason=reason)
+                db.execute("RELEASE daily_production")
         if setting(db, "collect_metrics", False):
             for item in db.execute("SELECT id,platform FROM publications WHERE status='published'").fetchall():
                 if channels.configured_metrics(item["platform"]):

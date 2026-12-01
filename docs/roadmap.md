@@ -15,3 +15,10 @@
 3. Normal senaryoları yerel LLM ve izinli kaynak aramasıyla üret. Düzenlenebilir planlar, ses önizleme, lisanslı müzik, hareketli görüntü ve geçişleri test et.
 4. Onaylı güncel videodan Postiz taslak aktarımını test et. Canlı Postiz ve kota/scope doğrulamaları yetkili hesap veya API anahtarıyla yapılır.
 5. İzinli veri toplama kapsamını ve çok modlu modeli veri kalitesiyle birlikte genişlet. Gerçek yayın ayrı yetkilendirme gerektirir.
+
+## Senaryo arşivi ve SQLite eşitleme
+
+1. Sürüm 1.0 JSON belgesini doğrula ve işlemsel olarak içe aktar. Yinelenen ve eski kaynak sürümlerini tekrar oluşturma.
+2. Kurulum ve video taslağı formlarını SQLite verisiyle doldur. Her yeni taslak sürümünü ekle ve üretim projesini başladığı sürüme bağla.
+3. Kaynak sürümlerini taşınabilir JSON olarak, canlı kurgu, maliyet, onay ve performansı da SQLite anlık görüntüsü olarak dışa aktar.
+4. Gerçek Kokoro ile İngilizce senaryodan 1080 × 1920 video üret. İçe aktarılan durumların editör onayı, bütçe, yayın veya ölçüm kaydı oluşturmadığını test et.

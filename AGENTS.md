@@ -12,3 +12,4 @@
 - Normal senaryo üretiminde konuya özgü yerel veya açıkça yetkilendirilmiş model kullan. Şablonları çevrimdışı demoda tut. Araştırma çıktıları editör onayının yerine geçmez.
 - Mevcut SQLite verilerini ve onay geçmişini koru. Şema genişletmelerini eklemeli yap ve gerçek veri üzerinde yazmadan önce kopyada doğrula.
 - Postiz üzerinden yalnızca güncel onaylı video için operatör izniyle taslak oluştur. Stok ve müzik lisanslarını/atıflarını paketlere taşı. Referans depoları ayrı checkout’larda tut.
+- SQLite’ı konu, kaynak sürümü ve üretim kayıtları için ana kaynak olarak kullan. JSON içe aktarmada şemayı doğrula ve eski kimlikleri tekrar kullan. JSON’daki onay, yayın, maliyet ve performans iddialarını operasyonel kayıtlara uygulama.

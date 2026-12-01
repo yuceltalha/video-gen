@@ -263,6 +263,7 @@ def render_media(store, job, brand, scenes, settings=None):
                    f"cut-{job.payload['revision']}-{job.token}")
     cues, references, voices = [], [], []
     settings = settings or {"preset": "field_notes", "music_id": None}
+    width, height = settings.get("resolution", (WIDTH, HEIGHT))
     style = PRESETS[settings["preset"]]
     using_segments = style["transition"] == "fade" or style["stock"]
     with store.connection() as db:
@@ -335,7 +336,7 @@ def render_media(store, job, brand, scenes, settings=None):
                                  "alimiter=limit=0.84:level=0:latency=1[mix]",
                                  "-map", "0:v", "-map", "[mix]"] if music else [])
                 ffmpeg("-f", "concat", "-safe", 1, "-i", "cards.txt", "-i", "narration.wav", *music_inputs,
-                       "-vf", f"fps={FPS}", "-t", f"{total:.6f}", "-c:v", encoder,
+                       "-vf", f"fps={FPS},scale={width}:{height}:flags=lanczos", "-t", f"{total:.6f}", "-c:v", encoder,
                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
                        "-movflags", "+faststart", video, cwd=staging)
                 check = ffmpeg("-xerror", "-i", video, "-af", "volumedetect", "-f", "null", "-")
@@ -345,7 +346,7 @@ def render_media(store, job, brand, scenes, settings=None):
             audio = re.search(r"max_volume:\s*(-?[\d.]+) dB", check.stderr.decode(errors="replace"))
             duration = re.search(r"Duration: (\d+):(\d+):([\d.]+)", streams)
             actual_duration = (int(duration[1]) * 3600 + int(duration[2]) * 60 + float(duration[3])) if duration else 0
-            if ("720x1280" not in streams or not re.search(r"Video: h264", streams) or
+            if (f"{width}x{height}" not in streams or not re.search(r"Video: h264", streams) or
                     not re.search(r"Audio: aac", streams) or not audio or not -45 < float(audio[1]) < 0 or
                     abs(actual_duration - total) > 0.2):
                 logging.getLogger("agency").warning(
@@ -356,7 +357,8 @@ def render_media(store, job, brand, scenes, settings=None):
         return {
             "file": video.relative_to(store.config.data).as_posix(), "sha256": file_digest(video),
             "captions": captions.relative_to(store.config.data).as_posix(), "captions_sha256": file_digest(captions),
-            "encoder": encoder, "seconds": round(total, 2), "dimensions": [WIDTH, HEIGHT],
+            "encoder": encoder, "seconds": round(total, 2), "dimensions": [width, height],
+            "target_duration_seconds": settings.get("target_duration_seconds"),
             "caption_count": len(cues), "peak_db": float(audio[1]), "sources": references,
             "production_preset": settings["preset"], "music": music_ref,
             "qc": ["H.264/AAC full decode", "9:16 dimensions", "Non-silent narration", "Caption timing",

@@ -105,7 +105,10 @@ def freeze_options(db, project_id, selected):
 
 def save_preset(db, key, fields, *, preset_id=None):
     key = clean(key, "Ön ayar adı", 80)
+    audience = fields.get("audience")
     fields = {field: fields[field] for field in BRAND_DEFAULTS}
+    if audience:
+        fields["audience"] = clean(audience, "Hedef kitle", 300)
     if preset_id:
         prior = db.execute("SELECT id FROM brand_presets WHERE name=? AND id!=?", (key, preset_id)).fetchone()
         if prior or not db.execute("UPDATE brand_presets SET name=?,data=? WHERE id=?",

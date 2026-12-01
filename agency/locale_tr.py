@@ -9,6 +9,7 @@ LABELS = {
     "visual_query": "Görsel arama terimi", "transcript": "Transkript",
     "attribution": "Atıf", "visual_summary": "Görsel özeti", "rights": "Kullanım hakları",
     "production_preset": "Üretim ön ayarı", "creator": "Eser sahibi", "asset_id": "Medya kimliği",
+    "target_duration_seconds": "Hedef süre (saniye)",
     "pending": "Bekliyor", "approved": "Onaylandı", "rejected": "Reddedildi",
     "superseded": "Yerine yeni sürüm geldi", "revision_requested": "Revizyon istendi",
     "queued": "Kuyrukta", "running": "Çalışıyor", "paused": "Duraklatıldı",

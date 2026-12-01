@@ -227,11 +227,12 @@ def research(db):
             if topics else "Collect three permitted examples and test a practical how-to."}
 
 
-def niche_recommendation(db, interest="Practical creative skills"):
+def niche_recommendation(db, interest="Practical creative skills", *, audience=None):
     summary = research(db)
-    niche = summary["topics"][0] if summary["topics"] else clean(interest, "Starting niche", 100)
+    niche = clean(interest, "Starting niche", 100) if audience or not summary["topics"] else summary["topics"][0]
     return propose(db, "niche", "studio", {
-        "niche": niche, "audience": f"English-speaking beginners interested in {niche.lower()}",
+        "niche": niche, "audience": clean(audience, "Hedef kitle", 300) if audience else
+                    f"English-speaking beginners interested in {niche.lower()}",
         "opportunity": summary["opportunity"], "evidence": summary,
     })
 

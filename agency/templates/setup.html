@@ -14,6 +14,8 @@
 <label>Konuşma hızı<input type="number" name="speed" min="0.75" max="1.25" step="0.01" value="{{ brand_fields.speed }}" required></label>
 {{ ui.field('Vurgu rengi','accent',brand_fields.accent,type='color') }}
 {{ ui.field('Başlangıç nişi','interest',brand_fields.interest) }}
+{% if page == 'setup' %}{{ ui.field('Hedef kitle','audience',brand_fields.audience|default(''),optional=true) }}
+{% elif brand_fields.audience is defined %}<input type="hidden" name="audience" value="{{ brand_fields.audience }}">{% endif %}
 </div>
 <datalist id="available-voices">{% for value,description in voices.items() %}<option value="{{ value }}">{{ description }}</option>{% endfor %}</datalist>
 {{ ui.area('Editoryal kurallar','rules',brand_fields.rules) }}

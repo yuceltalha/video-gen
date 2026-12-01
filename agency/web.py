@@ -1,4 +1,5 @@
 from datetime import datetime
+import json
 import os
 import re
 from io import BytesIO
@@ -20,7 +21,7 @@ from .jobs import control
 from .locale_tr import display, label, message
 from .research import add_evidence, analyze_image, retrieve, youtube_reference
 from .speech import VOICES, chatterbox_ready
-from . import studio
+from . import backlog, studio
 from .research_import import import_observations
 
 
@@ -89,12 +90,20 @@ def create_app(store):
             data = context(db, store, page)
             if page in {"setup", "brand"}:
                 requested = request.args.get("preset", type=int)
+                if requested is None and not data["active"]["brand"]:
+                    source = db.execute("SELECT data FROM backlog_documents ORDER BY id DESC LIMIT 1").fetchone()
+                    if source:
+                        name = decode(source["data"])["brand"]["name"]
+                        requested = next((row["id"] for row in data["brand_presets"] if row["name"] == name), None)
                 chosen = next((row for row in data["brand_presets"] if row["id"] == requested), None)
                 if chosen:
                     data.update(brand_fields=chosen["data"], selected_preset=chosen)
             if page == "research":
                 query = request.args.get("query", "")[:100]
                 data.update(evidence_query=query, evidence_results=retrieve(db, query))
+            if page == "topics":
+                topic_id = request.args.get("edit", type=int)
+                data["edit_record"] = next((item for item in data["backlog"] if item["id"] == topic_id), None)
         return render_template("studio.html", nav=NAV, page=page, title=TITLES[page], **data)
 
     @app.get("/video/<int:version_id>/<kind>")
@@ -146,8 +155,14 @@ def create_app(store):
                 upload = request.files.get("file")
                 if not upload:
                     raise RuleError("Bir konu dosyası seç.")
+                name = upload.filename or ""
+                data = upload.read(backlog.LIMIT + 1)
+                parsed = backlog.json_input(data) if name.lower().endswith(".json") else None
                 with store.tx() as db:
-                    imported = studio.import_topics(db, upload.read(512_001), upload.filename or "")
+                    if isinstance(parsed, dict) and any(k in parsed for k in ("schema_version", "brand", "defaults")):
+                        imported = backlog.import_bundle(db, data)
+                    else:
+                        imported = studio.import_topics(db, data, name)
                 flash(f"{imported} konu içe aktarıldı.", "success")
                 return redirect(url_for("index", page=page), code=303)
             elif action in {"evidence", "youtube_reference"}:
@@ -187,6 +202,19 @@ def create_app(store):
                 abort(409)
         return send_file(archive, as_attachment=True, download_name=f"publication-{publication_id}.zip",
                          mimetype="application/zip", max_age=0)
+
+    @app.get("/backlog.json")
+    def download_backlog():
+        try:
+            with store.tx() as db:
+                data = backlog.export_bundle(db, include_runtime=request.args.get("format") != "source")
+        except RuleError:
+            abort(404)
+        payload = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode("utf-8")
+        response = send_file(BytesIO(payload), mimetype="application/json", as_attachment=True,
+                             download_name="studio-backlog.json")
+        response.headers["Cache-Control"] = "no-store"
+        return response
 
     return app
 
@@ -235,6 +263,11 @@ def context(db, store, page):
         result["preferred_text_model"] = setting(db, "preferred_text_model") or ""
     if page == "topics":
         result["backlog"] = rows(db, "SELECT * FROM topic_backlog ORDER BY status='selected',priority DESC,id LIMIT 500")
+        result["has_backlog_export"] = bool(db.execute("SELECT 1 FROM backlog_documents").fetchone())
+        for item in result["backlog"]:
+            imported = backlog.latest(db, item["id"])
+            if imported:
+                item["imported"] = {**imported, "json": json.dumps(imported["data"], ensure_ascii=False, indent=2)}
     if page in {"production", "revisions"}:
         result["cuts"] = {item["id"]: prod.cut(db, item["id"]) for item in projects if item["revision"]}
         result["assets"] = rows(db, "SELECT id,kind,source,license FROM assets ORDER BY id DESC")
@@ -305,15 +338,54 @@ def handle(db, store, action, form):
             fields["speed"] = studio.speech_rate(fields["speed"])
             for key in studio.BRAND_DEFAULTS.keys() - {"speed"}:
                 fields[key] = ed.clean(fields[key], key, 1400 if key == "rules" else 130)
+            fields["audience"] = get("audience")
             studio.save_preset(db, get("preset_name"), fields, preset_id=preset_id)
         else:
             ed.brand_proposal(db, fields["name"], fields["tone"], fields["voice"],
                               fields["rules"], fields["accent"], fields["speed"])
             if action == "setup":
-                ed.niche_recommendation(db, fields["interest"])
+                ed.niche_recommendation(db, fields["interest"], audience=get("audience"))
     elif action == "topic":
-        studio.upsert_topic(db, get("topic"), get("brief"), get("priority") or 0,
-                            ed.integer(get("topic_id"), "Konu", 1, optional=True))
+        topic_id = ed.integer(get("topic_id"), "Konu", 1, optional=True)
+        if topic_id and backlog.latest(db, topic_id):
+            raise RuleError("İçe aktarılan konuyu video taslağı formundan güncelle.")
+        studio.upsert_topic(db, get("topic"), get("brief"), get("priority") or 0, topic_id)
+    elif action == "edit_imported":
+        current = backlog.latest(db, id_field("topic_id"))
+        if not current:
+            raise RuleError("İçe aktarılan taslak bulunamadı.")
+        if "record" in form:
+            record = backlog.json_input(get("record").encode("utf-8"))
+        else:
+            record = current["data"]
+            for field in ("topic", "hook", "category"):
+                record[field] = get(field)
+            priority = ed.integer(get("priority"), "Öncelik", 0, 10)
+            if "priority" in record or priority:
+                record["priority"] = priority
+            record["target_duration_seconds"] = ed.integer(get("target_duration_seconds"), "Hedef süre", 5, 90)
+            production = record["production"]
+            for field in ("voice", "visual_style"):
+                production[field] = get(field)
+            speed = studio.speech_rate(get("speed"))
+            if speed != production.get("speed", 1.0):
+                production["speed"] = speed
+            preset = get("preset")
+            if preset != production.get("preset", "explainer"):
+                production["preset"] = preset
+            resolution = get("resolution")
+            if resolution not in {"720", "1080"}:
+                raise RuleError("Desteklenen bir çözünürlük seç.")
+            production["resolution"] = [1080, 1920] if resolution == "1080" else [720, 1280]
+            publication = record["publication"]
+            publication["caption"] = get("publication_caption") or None
+            for index, scene in enumerate(record["scenes"], 1):
+                for field in ("title", "script", "caption", "asset_search_terms"):
+                    scene[field] = get(f"scene_{index}_{field}")
+        record = backlog.validate_record(record, "Video")
+        if backlog.key(record["id"], "id") != current["external_id"]:
+            raise RuleError("Video kimliği değiştirilemez.")
+        backlog.save_record(db, record, expected=id_field("source_revision"))
     elif action == "topic_status":
         studio.topic_status(db, id_field("topic_id"), get("status"))
     elif action == "production_options":
@@ -341,6 +413,8 @@ def handle(db, store, action, form):
         ed.strategy_recommendation(db)
     elif action == "start":
         prod.start_project(db, store.config)
+    elif action == "start_topic":
+        prod.start_project(db, store.config, topic_id=id_field("topic_id"))
     elif action == "revise":
         values = {key: get(key) for key in ("title", "script", "caption", "visual_id", "audio_id")}
         if "visual_query" in form:

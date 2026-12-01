@@ -23,14 +23,15 @@ def external_identifier(platform, value):
     return value
 
 
-def metadata(platform, title, synthetic, sources=()):
+def metadata(platform, title, synthetic, sources=(), *, caption=None, hashtags=()):
     disclosure = "AI-generated narration and production assistance." if synthetic else ""
     credits = []
     for scene in sources:
         visual = scene.get("visual", {})
         if visual.get("provider") == "Pexels":
             credits.append(f'{visual["creator"]} on Pexels · {visual["source"]}')
-    description = "\n\n".join(filter(None, (title, disclosure, "\n".join(dict.fromkeys(credits)))))
+    description = "\n\n".join(filter(None, (caption or title, disclosure,
+                                               " ".join(hashtags), "\n".join(dict.fromkeys(credits)))))
     if platform == "youtube":
         return {"snippet": {"title": title[:100], "description": f"{description}\n#Shorts",
                             "categoryId": "27", "defaultLanguage": "en"},
