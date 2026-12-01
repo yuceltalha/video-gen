@@ -36,9 +36,12 @@ class Web(unittest.TestCase):
             with self.subTest(page=page):
                 response = self.client.get(f"/{page}")
                 self.assertEqual(response.status_code, 200)
+                self.assertIn('<html lang="tr">', response.text)
                 self.assertIn(title, response.text.replace("&amp;", "&"))
                 self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
-        self.assertEqual(self.client.post("/action/niche", data={"interest": "Lighting"}).status_code, 403)
+        forbidden = self.client.post("/action/niche", data={"interest": "Lighting"})
+        self.assertEqual(forbidden.status_code, 403)
+        self.assertIn("Erişim reddedildi", forbidden.text)
         self.assertEqual(self.client.get("/", headers={"Host": "example.com"}).status_code, 400)
 
     def test_editorial_submission_and_decision(self):
@@ -46,7 +49,9 @@ class Web(unittest.TestCase):
         response = self.client.post("/action/niche", follow_redirects=True, data={
             "csrf": token, "page": "research", "interest": "Desk lighting",
         })
-        self.assertIn("Niche", response.text)
+        self.assertIn("Niş", response.text)
+        self.assertIn("Bekliyor", response.text)
+        self.assertIn("Kaydedildi.", response.text)
         with self.store.connection() as db:
             item = db.execute("SELECT * FROM versions").fetchone()
             self.assertEqual(item["status"], "pending")
@@ -55,5 +60,11 @@ class Web(unittest.TestCase):
             "actor": "Editor", "reason": "Reviewed the audience",
         })
         self.assertIn("Reviewed the audience", response.text)
+        self.assertIn("Onaylandı", response.text)
         with self.store.connection() as db:
             self.assertEqual(db.execute("SELECT status FROM versions").fetchone()[0], "approved")
+
+    def test_action_error_is_localized(self):
+        response = self.client.post("/action/strategy", follow_redirects=True,
+                                    data={"csrf": self.token(), "page": "strategy"})
+        self.assertIn("Önce niş önerisini onayla.", response.text)

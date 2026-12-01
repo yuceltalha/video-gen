@@ -14,9 +14,9 @@
 {% for key, value in data.items() if key not in ['file','captions','sha256','captions_sha256'] %}
 <dt>{{ key|label }}</dt>
 <dd>{% if value is mapping %}{{ data_lines(value) }}
-{% elif value is sequence and value is not string %}<ul>{% for entry in value %}<li>{% if entry is mapping %}{{ data_lines(entry) }}{% else %}{{ entry }}{% endif %}</li>{% else %}<li>None</li>{% endfor %}</ul>
+{% elif value is sequence and value is not string %}<ul>{% for entry in value %}<li>{% if entry is mapping %}{{ data_lines(entry) }}{% else %}{{ entry|display }}{% endif %}</li>{% else %}<li>Yok</li>{% endfor %}</ul>
 {% elif value is string and value.startswith('https://') %}<a href="{{ value }}" rel="noreferrer" target="_blank">{{ value }}</a>
-{% elif value is none %}—{% else %}{{ value }}{% endif %}</dd>
+{% elif value is none %}—{% elif value is boolean %}{{ 'Evet' if value else 'Hayır' }}{% else %}{{ value|display }}{% endif %}</dd>
 {% endfor %}
 </dl>
 {%- endmacro %}
@@ -25,30 +25,30 @@
 <summary><span>{{ item.kind|label }} <span class="quiet">· v{{ item.number }}{% if item.scope != 'studio' %} · {{ item.scope }}{% endif %}</span></span>{{ status(item.status) }}</summary>
 <div class="review-body">
 {% if item.kind == 'video' %}
-<video controls preload="metadata" src="{{ url_for('video', version_id=item.id, kind='video') }}" aria-label="Video preview"></video>
-<p><a href="{{ url_for('video', version_id=item.id, kind='captions') }}">Download subtitles</a></p>
+<video controls preload="metadata" src="{{ url_for('video', version_id=item.id, kind='video') }}" aria-label="Video önizlemesi"></video>
+<p><a href="{{ url_for('video', version_id=item.id, kind='captions') }}">Altyazıyı indir</a></p>
 {% endif %}
 {{ data_lines(item.data) }}
 {% if item.status == 'pending' %}
 {{ begin('decide', page) }}<input type="hidden" name="version_id" value="{{ item.id }}">
-<div class="form-grid">{{ field('Editor name','actor') }}{{ field('Rating 1–5','rating',type='number',optional=true) }}</div>
-{{ area('Decision reason','reason') }}
-<div class="actions"><button type="submit" name="decision" value="approve">Approve</button><button class="secondary" type="submit" name="decision" value="revise">Request revision</button><button class="secondary danger" type="submit" name="decision" value="reject">Reject</button></div>
+<div class="form-grid">{{ field('Editör adı','actor') }}{{ field('Puan (1–5)','rating',type='number',optional=true) }}</div>
+{{ area('Karar gerekçesi','reason') }}
+<div class="actions"><button type="submit" name="decision" value="approve">Onayla</button><button class="secondary" type="submit" name="decision" value="revise">Revizyon iste</button><button class="secondary danger" type="submit" name="decision" value="reject">Reddet</button></div>
 </form>
 {% endif %}
 </div>
 </details>
 {%- endmacro %}
 {% macro job_row(job, page, buttons=false) -%}
-<div class="row"><div><strong>{{ job.kind|label }}</strong><small>Job {{ job.id }} · Attempt {{ job.attempts }}/{{ job.max_attempts }}</small>{% if job.error %}<small class="danger">{{ job.error }}</small>{% endif %}</div>
+<div class="row"><div><strong>{{ job.kind|label }}</strong><small>İş {{ job.id }} · Deneme {{ job.attempts }}/{{ job.max_attempts }}</small>{% if job.error %}<small class="danger">{{ job.error|message }}</small>{% endif %}</div>
 {{ status(job.status) }}
 {% if buttons and job.status != 'completed' %}
 {{ begin('job',page) }}<input type="hidden" name="job_id" value="{{ job.id }}">
 <div class="actions">
-{% if job.status in ['queued','running'] %}<button class="secondary" name="control" value="pause">Pause</button>{% endif %}
-{% if job.status == 'paused' %}<button class="secondary" name="control" value="resume">Resume</button>{% endif %}
-{% if job.status in ['failed','cancelled'] %}<button class="secondary" name="control" value="retry">Retry</button>{% endif %}
-{% if job.status in ['queued','running','paused','failed'] %}<button class="secondary danger" name="control" value="cancel">Cancel</button>{% endif %}
+{% if job.status in ['queued','running'] %}<button class="secondary" name="control" value="pause">Duraklat</button>{% endif %}
+{% if job.status == 'paused' %}<button class="secondary" name="control" value="resume">Sürdür</button>{% endif %}
+{% if job.status in ['failed','cancelled'] %}<button class="secondary" name="control" value="retry">Tekrar dene</button>{% endif %}
+{% if job.status in ['queued','running','paused','failed'] %}<button class="secondary danger" name="control" value="cancel">İptal et</button>{% endif %}
 </div></form>
 {% endif %}
 </div>

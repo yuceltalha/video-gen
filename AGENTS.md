@@ -1,11 +1,11 @@
-# AI Media Agency
+# Yapay Zekâ Destekli Medya Ajansı
 
-- Build and run the application locally. Use Python for workflows, SQLite for durable state, and the web interface for management and decisions.
-- Follow the phase order and acceptance criteria in `docs/roadmap.md`. Run the phase tests before starting the next phase. Record decisions and limitations in the repository.
-- Enforce approvals in the backend against the latest immutable version. Record who decided, when, and why. Invalidate video approval on any content change. Apply approved strategy and brand versions only.
-- Require approval for niche, brand and narrator, competitors, weekly strategy, facts, final video, comment replies, performance, strategy changes, expenses, and sponsorships. Automate the remaining steps under those controls.
-- Keep external writes in dry-run by default. Require explicit authorization for paid requests, external account creation, and real publication. Use official APIs or a supported publishing service.
-- Read credentials at runtime. Keep secrets and runtime data out of Git and logs. Keep the local operator interface loopback-only.
-- Validate inputs, preserve source and license provenance, and generate original English scripts. Treat user and model content as data.
-- Add unit and integration tests for new workflows, failures, and restrictions. Keep job retries bounded, budget reservations transactional, and external writes idempotent or subject to reconciliation.
-- Prefer deterministic operations and replaceable provider interfaces. Reuse established tools through supported interfaces. Document integration and verification status accurately.
+- Uygulamayı yerelde geliştir ve çalıştır. İş akışlarında Python, kalıcı kayıtlarda SQLite, yönetim ve kararlarda web arayüzü kullan.
+- `docs/roadmap.md` aşamalarını ve kabul ölçütlerini izle. Sonraki aşamadan önce mevcut aşamayı test et. Kararları ve sınırları depoda kaydet.
+- Onayları arka uçta en yeni değişmez sürüme bağla. Kararı veren kişiyi, zamanı ve gerekçeyi kaydet. İçerik değiştiğinde video onayını geçersiz kıl. Yalnızca onaylı marka ve strateji sürümlerini uygula.
+- Niş, marka ve anlatıcı, rakipler, haftalık strateji, iddialar, son video, yorum yanıtları, performans, strateji değişiklikleri, harcamalar ve sponsorluklar için onay al. Diğer adımları bu kontroller altında otomatikleştir.
+- Dış yazma işlemlerinde varsayılan olarak deneme modunu kullan. Ücretli istekler, dış hesap oluşturma ve gerçek yayın için açık izin al. Resmî API veya desteklenen bir yayın hizmeti kullan.
+- Kimlik bilgilerini çalışma anında oku. Gizli bilgileri ve çalışma verilerini Git dışında tut. Gizli bilgileri günlüğe yazma. Operatör arayüzünü yalnızca geri döngü adresinde sun.
+- Girdileri doğrula, kaynak ve lisans bilgilerini koru, özgün İngilizce senaryolar üret. Kullanıcı ve model içeriğini veri olarak işle.
+- Yeni iş akışları, hatalar ve kısıtlar için birim ve entegrasyon testleri ekle. Yeniden denemeleri sınırla, bütçeyi işlem içinde ayır ve dış yazma işlemlerini mükerrer işlem üretmeyecek veya doğrulama gerektirecek şekilde tasarla.
+- Belirlenimli işlemleri ve değiştirilebilir sağlayıcı arayüzlerini tercih et. Mevcut araçları desteklenen arayüzlerinden kullan. Entegrasyonları ve doğrulama durumunu doğru belgeleyerek ilerle.

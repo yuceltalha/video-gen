@@ -1,27 +1,21 @@
-# Technical decisions
+# Teknik kararlar
 
-## Local runtime
+## Yerel çalışma
 
-Flask serves server-rendered pages and SQLite runs in WAL mode. A separate worker executes persisted jobs with leases, bounded retries, transactional claims, and deduplication keys. The web process binds to loopback. SQLite also stores approval decisions, reservations, and provenance, and the data directory stores generated media.
+Flask yönetim arayüzünü sunar. SQLite, WAL kipinde sürümleri, onayları, görevleri ve maliyetleri saklar. Ayrı işçi süreci görevleri işlem içinde alır ve süreli görev kiralarıyla çalışır. Web süreci yerel adrese bağlıdır. Arayüz CSRF doğrulaması ve video için aralık istekleri kullanır. Ağ dağıtımı için ayrı kimlik doğrulaması ve işletim kontrolleri gerekir.
 
-External integrations use provider boundaries. The default workflow uses deterministic editorial templates, local speech, and FFmpeg. It can run without accounts or paid requests. Optional providers require explicit configuration and paid inference also requires a reservation against approved limits.
+Varsayılan üretim, kurallı senaryo taslakları, yerel seslendirme, Pillow ve FFmpeg kullanır. İsteğe bağlı Ollama ve Claude değiştirilebilir sağlayıcılardır. Ücretli API istekleri için açık izin ve onaylı bütçeden maliyet ayırma gerekir.
 
-## Editorial and media
+## Editoryal kurallar ve video
 
-Research uses operator-supplied observations with collection dates and account approval. Comparisons use the latest observation per source and rank only within a competitor account. Approved brand and strategy versions remain active until an editor approves a replacement.
+Araştırma, izinli gözlemleri ve kaynak tarihlerini saklar. Rakip performansı aynı hesap içinde ve her kaynağın en son ölçümü kullanılarak karşılaştırılır. Onaylı marka ve strateji yeni bir sürüm onaylanana dek geçerlidir.
 
-Each cut stores normalized scenes, an evidence review, and revision notes. A revision invalidates fact and video approval in the same transaction. Fact approval queues a render. FFmpeg encodes a 720 × 1280 H.264/AAC video with timed captions and NVENC support. Pillow generates original card artwork and the asset library preserves rights and hashes for operator-provided images and audio.
+Her kurgu sahneleri, iddia incelemesini ve revizyon notlarını saklar. Bir sahne değiştiğinde eski video ve iddia onayları geçersiz olur. İddia onayı video oluşturmayı kuyruğa alır. FFmpeg, zamanlı altyazılarla 720 × 1280 H.264/AAC video oluşturur ve NVENC destekler. İçe aktarılan medya için kaynak, haklar ve dosya özeti saklanır.
 
-The first three phase gates cover workflow and spend controls, research and editorial versions, and a real local speech and FFmpeg render with stale approval checks. Run them with `python -m unittest discover -v`.
+## Yayın ve performans
 
-## Interface and distribution
+Deneme paketleri, onaylı kurguya bağlı MP4, SRT, zamanlama ve platforma özel üstveri içerir. Proje ve sürüm kontrolleriyle dosya özetleri yinelenen yayınları engeller. Özel YouTube yüklemesinden önce işlem veritabanına kaydedilir. Sonucu belirsiz bir yükleme operatör doğrulaması bekler.
 
-The server-rendered interface uses a per-session CSRF token, loopback host validation and media streaming with byte-range support. It relies on the local computer's user boundary. A network deployment would require authentication and separate operating controls.
+Yayın saatleri için iki zaman diliminin her birinde en az üç örnek varsa ikinci gün görüntülemelerinin ortancası kullanılır, diğer durumlarda platforma göre varsayılan saat seçilir. Raporlar platform içi betimleyici istatistiklere dayanır. Başlık deneylerinde senaryo sabit tutulur ve revize edilen kurgular karşılaştırmaya girmez.
 
-Dry-run packages bind video and captions to the approved cut and store a stable schedule, per-platform metadata and a manifest. Cross-project media hashes and project/version checks guard against duplication. A private YouTube upload crosses a persisted delivery boundary before requesting an external side effect. Ambiguous uploads wait for operator reconciliation.
-
-Publication timing uses observed two-day view snapshots when each of at least two slots has three examples, with platform defaults otherwise. Metrics remain missing when the source omits them. Weekly reports use descriptive statistics within each platform. Controlled title experiments keep a deterministic script, require fixed observation windows, and exclude revised cuts.
-
-## Phase gates and external checks
-
-The management route, publication, analytics, feedback and experiment tests run in the same local test suite. Results and the completed sample are documented in [validation](validation.md). The [repository review](repository-review.md) records upstream snapshots. External account contract tests remain pending authorization and credentials.
+[Yerel doğrulama](validation.md) · [Depo incelemesi](repository-review.md)

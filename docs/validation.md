@@ -1,13 +1,13 @@
-# Validation
+# Doğrulama
 
-## December 1, 2026 · Windows
+## 1 Aralık 2026 · Windows
 
-- `python -m unittest discover -v` passed 19 unit and integration tests.
-- A local HTTP smoke test requested all 16 management pages, received a 206 response for MP4 byte-range playback, and checked the integrity of all three ZIP downloads.
-- `python -m pip check` reported no broken requirements. `pip-audit -r requirements.txt` reported no known vulnerabilities in the resolved Python dependencies. The package audit does not cover the bundled FFmpeg binary or Windows libraries.
+- `python -m unittest discover -v` ile 19 birim ve entegrasyon testi geçti.
+- Yerel HTTP kontrolü 16 yönetim ekranını, MP4 parça istekleri için 206 yanıtını ve üç yayın ZIP’inin bütünlüğünü doğruladı.
+- `python -m pip check` bağımlılık uyuşmazlığı bildirmedi. `pip-audit -r requirements.txt` çözümlenen Python bağımlılıklarında bilinen güvenlik açığı bulmadı. Bu tarama FFmpeg yürütülebilir dosyasını ve Windows kitaplıklarını kapsamıyor.
 
-The local test suite covers database transactions, bounded worker retries, lease recovery, duplicate jobs, budget authorization and uncertain spend, competitor approval and source provenance, approved strategy dependencies, revision history, real Windows narration and video encoding, CSRF and local host checks, publication manifests, missing metric handling, and controlled experiment assignment.
+Testler görev kurtarmayı, tekrar deneme sınırlarını, yinelenen görevleri, bütçe ve belirsiz harcama kayıtlarını, rakip ve strateji onaylarını, kurgu geçmişini, kaynak kayıtlarını, Windows seslendirmesini, video kodlamayı, CSRF ve yerel sunucu doğrulamasını, yayın paketlerini, eksik metrikleri ve deney atamalarını kapsar.
 
-The isolated demo uses synthetic research observations and explicitly labeled fixture approvals. It generated a 19.18-second, 720 × 1280 H.264/AAC short and a subtitle file and verified publication ZIP generation for YouTube Shorts, Instagram Reels and TikTok. The NVIDIA GeForce RTX 4070 Ti rendered the sample via `h264_nvenc`.
+Demo, açıkça etiketlenen örnek araştırma ve onay verileriyle 19,18 saniyelik bir H.264/AAC video, altyazı ve üç platform için ZIP paketi oluşturdu. NVIDIA GeForce RTX 4070 Ti, `h264_nvenc` ile 720 × 1280 videoyu kodladı.
 
-Live external calls require operator credentials and authorization. Tests exercise publication and provider failure handling without contacting account APIs. Browser automation stopped because it could not verify the browser's URL. The local server and Flask client were used to exercise HTTP routes.
+Canlı çağrılar operatör kimlik bilgileri ve izni gerektirir. Sağlayıcı hataları testlerde dış hesap API’lerine istek gönderilmeden sınandı. Tarayıcının adresi doğrulanamadığı için görsel tarayıcı kontrolü durdu. HTTP kontrolleri yerel sunucu ve Flask test istemcisiyle tamamlandı.

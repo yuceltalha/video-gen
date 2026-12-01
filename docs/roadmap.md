@@ -1,9 +1,9 @@
-# Development roadmap
+# Geliştirme yol haritası
 
-1. **Foundation**. Initialize version control, record repository findings and architecture, and implement SQLite, configuration, worker leases, controls, and a cost ledger. Acceptance requires recovery, retry, deduplication, emergency stop, and budget tests.
-2. **Research and strategy**. Add competitors and attributable observations, aggregate performance, propose audiences and opportunities, and version niche, brand, and strategy decisions. Acceptance requires approval and source provenance tests.
-3. **Production**. Create English scripts, evidence reviews, scene revisions, licensed visuals, narration, captions, QC, and reproducible vertical renders. Acceptance requires a playable MP4 and approval invalidation tests.
-4. **Management interface**. Expose editorial, operations, approval, version, and budget workflows in a responsive local interface. Acceptance requires test-client and local-browser validation.
-5. **Publication and analytics**. Stage platform packages, support approved comment drafts, schedule deterministic dry runs, store metrics and costs, and propose weekly reports. Acceptance requires idempotency, stale approval, and disconnected-provider tests.
-6. **Optimization**. Reuse feedback, test controlled variants, and prepare changes for human review. Acceptance requires stable assignment, controlled comparisons, and approved editorial versions.
-7. **Validation**. Exercise the end-to-end MVP locally, check recovery and controls, and document repeatable setup, results, and remaining live integrations.
+1. **Temel altyapı.** Git, SQLite, yapılandırma, görev kiraları ve maliyet kayıtları. Kabul ölçütleri kurtarma, tekrar deneme, mükerrer görevleri önleme, acil durdurma ve bütçe testleridir.
+2. **Araştırma ve strateji.** Rakipler, kaynaklı gözlemler, hedef kitle önerileri ve sürümlü editoryal kararlar. Kabul ölçütleri onay ve kaynak kayıtlarının doğrulanmasıdır.
+3. **Video üretimi.** İngilizce senaryo, iddia incelemesi, anlatım, altyazı, lisanslı görseller ve revizyon. Kabul ölçütleri oynatılabilir MP4 ve kurgu değişince onayın geçersiz olmasıdır.
+4. **Yönetim arayüzü.** Editoryal, operasyonel ve bütçe ekranları. Kabul ölçütleri yerel HTTP ve kullanıcı arayüzü kontrolleridir.
+5. **Yayın ve analiz.** Platform paketleri, planlama, yorum onayları, metrikler ve raporlar. Kabul ölçütleri güvenli tekrar, eski onay ve bağlı olmayan sağlayıcı testleridir.
+6. **İyileştirme.** Geri bildirim, kontrollü deneyler, maliyet ve strateji önerileri. Kabul ölçütleri kalıcı deney ataması, karşılaştırma ve strateji onayıdır.
+7. **Doğrulama.** Yerel örnek çalıştırma, işleyiş ve bütçe testleri, kurulum rehberi ve dış entegrasyonların durumu.

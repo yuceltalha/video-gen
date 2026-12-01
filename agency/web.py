@@ -13,16 +13,17 @@ from . import optimization as opt
 from .channels import PLATFORMS
 from .db import RuleError, decode, set_setting, setting, event
 from .jobs import control
+from .locale_tr import display, label, message
 from .research_import import import_observations
 
 
 NAV = (
-    ("Studio", (("dashboard", "Dashboard"), ("research", "Research"), ("competitors", "Competitors"),
-                ("brand", "Brand identity"), ("strategy", "Content strategy"), ("calendar", "Content calendar"))),
-    ("Production", (("production", "Production queue"), ("approvals", "Video & approvals"),
-                    ("revisions", "Revision requests"), ("publication", "Publication"), ("comments", "Comment approval"))),
-    ("Operations", (("performance", "Performance reports"), ("experiments", "Experiments"),
-                    ("budget", "Budget"), ("workflows", "Workflow monitoring"), ("settings", "System settings"))),
+    ("Stüdyo", (("dashboard", "Genel bakış"), ("research", "Araştırma"), ("competitors", "Rakipler"),
+                ("brand", "Marka kimliği"), ("strategy", "İçerik stratejisi"), ("calendar", "İçerik takvimi"))),
+    ("Üretim", (("production", "Üretim kuyruğu"), ("approvals", "Video ve onaylar"),
+                    ("revisions", "Revizyon talepleri"), ("publication", "Yayın"), ("comments", "Yorum onayı"))),
+    ("Operasyonlar", (("performance", "Performans raporları"), ("experiments", "Deneyler"),
+                    ("budget", "Bütçe"), ("workflows", "İş akışı takibi"), ("settings", "Sistem ayarları"))),
 )
 TITLES = {key: title for _, items in NAV for key, title in items}
 
@@ -50,11 +51,26 @@ def create_app(store):
 
     @app.template_filter("stamp")
     def stamp(value):
-        return datetime.fromtimestamp(value, ZoneInfo(store.config.timezone)).strftime("%b %d, %Y · %H:%M") if value else "—"
+        return datetime.fromtimestamp(value, ZoneInfo(store.config.timezone)).strftime("%d.%m.%Y · %H:%M") if value else "—"
 
-    @app.template_filter("label")
-    def label(value):
-        return str(value).replace("_", " ").capitalize()
+    app.add_template_filter(label)
+    app.add_template_filter(message)
+    app.add_template_filter(display)
+
+    def local_error(error):
+        title, description = {
+            400: ("Geçersiz istek", "Adres veya istek bilgilerini kontrol et."),
+            403: ("Erişim reddedildi", "Sayfayı yenileyip işlemi tekrar dene."),
+            404: ("Sayfa bulunamadı", "Adres değişmiş veya kayıt kaldırılmış olabilir."),
+            405: ("İşlem desteklenmiyor", "İşlemi ilgili formdan başlat."),
+            409: ("İşlem artık geçerli değil", "Video onayını ve yayın paketinin durumunu kontrol et."),
+            413: ("Dosya çok büyük", "Daha küçük bir dosya seç."),
+            500: ("Beklenmeyen hata", "Ayrıntılar için uygulamanın terminal çıktısına bak."),
+        }[error.code]
+        return render_template("error.html", code=error.code, title=title, description=description), error.code
+
+    for code in (400, 403, 404, 405, 409, 413, 500):
+        app.register_error_handler(code, local_error)
 
     @app.get("/")
     @app.get("/<page>")
@@ -90,24 +106,24 @@ def create_app(store):
             if action == "asset":
                 upload = request.files.get("file")
                 if upload is None:
-                    raise RuleError("Choose a media file")
+                    raise RuleError("Bir medya dosyası seç")
                 prod.add_asset(store, request.form.get("kind"), upload.read(12_000_001),
                                request.form.get("source"), request.form.get("license"))
             elif action == "import_observations":
                 upload = request.files.get("file")
                 if upload is None:
-                    raise RuleError("Choose a CSV file")
+                    raise RuleError("Bir CSV dosyası seç")
                 competitor = ed.integer(request.form.get("competitor"), "Competitor", 1)
                 with store.tx() as db:
                     count = import_observations(db, competitor, upload.read(250_001))
-                flash(f"Imported {count} observations.", "success")
+                flash(f"{count} gözlem içe aktarıldı.", "success")
                 return redirect(url_for("index", page=page), code=303)
             else:
                 with store.tx() as db:
                     handle(db, store, action, request.form)
-            flash("Saved.", "success")
+            flash("Kaydedildi.", "success")
         except RuleError as exc:
-            flash(str(exc), "error")
+            flash(message(exc), "error")
         return redirect(url_for("index", page=page), code=303)
 
     @app.get("/publication/<int:publication_id>/download")
@@ -255,4 +271,4 @@ def handle(db, store, action, form):
         ed.propose(db, "sponsorship", ed.clean(get("name"), "Sponsor", 100),
                    {"name": ed.clean(get("name"), "Sponsor", 100), "terms": ed.clean(get("reason"), "Terms", 2400)})
     else:
-        raise RuleError("Unknown operation")
+        raise RuleError("Bilinmeyen işlem")

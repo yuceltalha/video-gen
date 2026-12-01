@@ -1,10 +1,12 @@
-# AI Media Agency
+# Yapay Zekâ Destekli Medya Ajansı
 
-A local studio for researching short-form content, approving editorial decisions, producing narrated English videos, and preparing platform-specific publication packages. Python runs the workflows, SQLite stores the audit trail, and Flask serves the loopback management interface.
+Kısa videolara yönelik araştırma, editoryal onay, İngilizce seslendirmeli video üretimi ve yayın paketi hazırlığı için yerel bir stüdyo. Python iş akışlarını çalıştırır, SQLite kayıtları tutar ve Flask yönetim arayüzünü sunar.
 
-## Install and start
+## Kurulum ve başlatma
 
-Use Python 3.11 or later. On Windows, install at least one English Windows desktop speech voice. On Linux, install `espeak-ng` and DejaVu fonts with your package manager. The Windows configuration was used for the recorded validation.
+Python 3.11 veya üstünü kullan. Windows’ta en az bir İngilizce masaüstü sesi kurulu olmalı. Linux’ta paket yöneticinle `espeak-ng` ve DejaVu yazı tiplerini kur. Doğrulama Windows’ta yapıldı.
+
+Proje klasöründe bir PowerShell aç.
 
 ```powershell
 python -m venv .venv
@@ -12,68 +14,66 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m agency web --port 8000
 ```
 
-In a second terminal in the same directory, start the worker.
+Aynı klasörde ikinci bir PowerShell aç ve arka plan işçisini başlat.
 
 ```powershell
 .\.venv\Scripts\python.exe -m agency worker
 ```
 
-Open [the local studio](http://127.0.0.1:8000). On Linux, use `.venv/bin/python` in both commands. The default data directory is `data/`. Keep the web process bound to loopback because the local studio uses the computer's user boundary for access.
+[Yerel stüdyoyu aç](http://127.0.0.1:8000). Linux’ta her iki komutta da `.venv/bin/python` kullan. Varsayılan veri klasörü `data/`. Arayüz, bilgisayarın kullanıcı sınırına dayanır ve yalnızca geri döngü adresine bağlanacak şekilde çalışır.
 
-## Make a short
+## Bir kısa video üret
 
-1. In **Competitors**, propose accounts for review. Import authorized observations from UTF-8 CSV or enter them individually. Leave unavailable metrics blank. In **Research**, generate and approve an audience recommendation.
-2. In **Brand identity**, propose and approve editorial rules and an English narrator. Use an installed voice name such as `Microsoft Zira Desktop` on Windows. `en-us` selects an installed US English voice.
-3. In **Content strategy**, generate the weekly plan from the approved audience and brand, then approve it. In **Content calendar**, queue the day's short.
-4. In **Video & approvals**, review the script's evidence and approve it. This queues rendering. Review the finished video and approve it, reject it, or request a revision. **Revision requests** lets you edit scenes, change narration and captions, import licensed media, and review past cuts. Any edit starts a new fact and video review.
-5. In **Publication**, schedule an approved version and download its MP4, SRT, and JSON manifest. Enabled dry-run automation schedules selected platforms after final approval. Record the platform video ID and timestamp once an authorized operator confirms a public release.
-6. In **Performance reports**, import snapshots or enable configured official read APIs. Review the weekly report and approve proposed strategy changes separately. **Comment approval** prepares draft replies for an editor to review before an operator uses the approved text.
+1. **Rakipler** bölümünde hesapları onaya sun. İzinli gözlemleri UTF-8 CSV ile içe aktar veya tek tek gir. Bulunmayan metrikleri boş bırak. **Araştırma** bölümünde hedef kitle önerisi oluştur ve onayla.
+2. **Marka kimliği** bölümünde editoryal kuralları ve İngilizce anlatıcıyı belirleyip onayla. Windows’ta `Microsoft Zira Desktop` gibi kurulu bir ses seçebilir veya `en-us` ile kurulu bir ABD İngilizcesi sesi kullanabilirsin.
+3. **İçerik stratejisi** bölümünde haftalık planı oluşturup onayla. **İçerik takvimi** bölümünden bugünün videosunu kuyruğa al.
+4. **Video ve onaylar** bölümünde senaryonun iddia incelemesini onayla. Bu işlem video oluşturmayı kuyruğa alır. Tamamlanan videoyu onaylayabilir, reddedebilir veya revizyon isteyebilirsin. **Revizyon talepleri** bölümünde sahneleri, İngilizce seslendirmeyi ve altyazıyı düzenleyebilir, lisanslı medya ekleyebilir ve eski kurguları inceleyebilirsin. Yeni bir kurgu iddia ve video onaylarını yeniden gerektirir.
+5. **Yayın** bölümünde onaylı bir sürümü planla, MP4, SRT ve JSON bilgilerini içeren ZIP’i indir. Otomasyon etkinse son onaydan sonra seçili platformlar için deneme yayını planlanır. Yetkili operatör gerçek yayını doğruladığında platform kimliğini ve yayın zamanını kaydet.
+6. **Performans raporları** bölümünde ölçümleri ekle veya yapılandırılmış resmî okuma API’lerini etkinleştir. Haftalık raporu ve strateji değişikliklerini ayrı ayrı onayla. **Yorum onayı** bölümü, operatörün kullanacağı yanıt taslağını editör incelemesine hazırlar.
 
-Run an isolated sample in a new subfolder of `data/demo/`. It uses clearly labeled demonstration decisions, renders an MP4 and SRT, and creates ZIP packages for all three platforms.
+Örnek verilerle çalışmak için aşağıdaki komutu kullan. Her çalıştırma `data/demo/` altında yeni bir klasör açar, örnek onayları etiketler ve MP4, SRT ile üç yayın paketi üretir. Demo yerel üretim kullanır ve dış servislere istek göndermez.
 
 ```powershell
 .\.venv\Scripts\python.exe -m agency demo
 ```
 
-The demo always uses local generation and sends nothing to external services.
+## Yapılandırma
 
-## Configuration
-
-Set environment variables in each terminal that runs the app. Secrets belong in the process environment or an OS credential manager. Environment-file loading is intentionally absent.
+Ayarları uygulamayı çalıştıran terminallerin ortam değişkenlerine ekle. Gizli anahtarları işlem ortamında veya işletim sisteminin kimlik bilgileri yöneticisinde sakla. Uygulama ortam dosyalarını otomatik yüklemez.
 
 ```powershell
-$env:AGENCY_DATA = 'C:\path\to\agency-data'
+$env:AGENCY_DATA = 'C:\yol\ajans-verileri'
 $env:AGENCY_TIMEZONE = 'Europe/Istanbul'
 $env:AGENCY_ENCODER = 'auto'
 $env:AGENCY_PROVIDER = 'local'
 ```
 
-- Set `AGENCY_ENCODER=cpu` to use libx264 or `AGENCY_ENCODER=nvenc` to require NVIDIA NVENC. `auto` probes NVENC and falls back to libx264. Set `IMAGEIO_FFMPEG_EXE` to use a maintained FFmpeg binary from your system.
-- For Ollama, install and run it locally and set `AGENCY_PROVIDER=ollama` and `AGENCY_MODEL` to an installed local model. The adapter uses `127.0.0.1:11434`.
-- For Claude, set `AGENCY_PROVIDER=claude`, `AGENCY_MODEL`, `ANTHROPIC_API_KEY`, `AGENCY_CLAUDE_INPUT_USD_PER_MTOK`, and `AGENCY_CLAUDE_OUTPUT_USD_PER_MTOK`. Use current prices for the configured account and model. Approve daily and monthly limits in **Budget** and set `AGENCY_ALLOW_PAID=yes` to authorize paid inference. The worker reserves an estimated maximum and records usage and calculated cost on response. Reconcile uncertain charges in **Budget**. [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing)
-- To enable daily owned-media snapshots in **System settings**, set the relevant short-lived OAuth access token in the worker environment. Use `AGENCY_YOUTUBE_READ_TOKEN` with Data API and Analytics scopes, `AGENCY_INSTAGRAM_READ_TOKEN` and `AGENCY_META_GRAPH_VERSION` for Instagram Login insights, and `AGENCY_TIKTOK_READ_TOKEN` with TikTok Display video access. Missing metrics remain blank. Token issuance and refresh use the platform's OAuth flow outside this app. [YouTube Analytics](https://developers.google.com/youtube/analytics/reference/reports/query) · [Instagram insights](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/insights) · [TikTok Display API](https://developers.tiktok.com/docs/en/display-api-overview)
-- An operator can opt in to a scheduled **private** YouTube upload for a particular approved version. Set `AGENCY_ALLOW_YOUTUBE_UPLOAD=yes` and `AGENCY_YOUTUBE_UPLOAD_TOKEN` with the upload scope in both processes, and authorize the exact upload in **Publication**. Ensure the token will still be valid at delivery time. Review audience designation and public release in YouTube Studio. Other platforms use package handoff. [YouTube resumable uploads](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol)
+- `AGENCY_ENCODER=cpu` libx264 kullanır. `nvenc` NVIDIA donanım kodlayıcısını zorunlu kılar. `auto` önce NVENC’i dener, gerekirse libx264’e geçer. Kendi FFmpeg dosyanı kullanmak için `IMAGEIO_FFMPEG_EXE` ayarla.
+- Ollama için yerel hizmeti çalıştır, `AGENCY_PROVIDER=ollama` ve `AGENCY_MODEL` değişkenlerini ayarla. Bağlantı adresi `127.0.0.1:11434`.
+- Claude için `AGENCY_PROVIDER=claude`, `AGENCY_MODEL`, `ANTHROPIC_API_KEY`, `AGENCY_CLAUDE_INPUT_USD_PER_MTOK` ve `AGENCY_CLAUDE_OUTPUT_USD_PER_MTOK` değişkenlerini ayarla. Hesabının ve modelinin güncel fiyatlarını gir. **Bütçe** bölümünde limitleri onayla ve ücretli üretime izin vermek için `AGENCY_ALLOW_PAID=yes` ayarla. İşçi tahmini üst sınırı ayırır, yanıt gelince kullanımı ve maliyeti kaydeder. Belirsiz ücretleri **Bütçe** bölümünden doğrula. [Claude fiyatlandırması](https://platform.claude.com/docs/en/about-claude/pricing)
+- Günlük metrikleri **Sistem ayarları** bölümünde etkinleştir. İşçi ortamında YouTube Data API ve Analytics kapsamları için `AGENCY_YOUTUBE_READ_TOKEN`, Instagram için `AGENCY_INSTAGRAM_READ_TOKEN` ve `AGENCY_META_GRAPH_VERSION`, TikTok Display için `AGENCY_TIKTOK_READ_TOKEN` kullan. Eksik metrikler boş kalır. OAuth erişim belirteçlerinin alınması ve yenilenmesi platformların kendi akışlarından yapılır. [YouTube Analytics](https://developers.google.com/youtube/analytics/reference/reports/query) · [Instagram istatistikleri](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/insights) · [TikTok Display API](https://developers.tiktok.com/docs/en/display-api-overview)
+- Planlı **özel YouTube yüklemesi** için iki işlemde de `AGENCY_ALLOW_YOUTUBE_UPLOAD=yes` ve yükleme kapsamına sahip `AGENCY_YOUTUBE_UPLOAD_TOKEN` ayarla. **Yayın** bölümünde ilgili sürüm için izin ver. Belirtecin planlanan yükleme saatinde geçerli olması gerekir. Hedef kitle ayarını ve herkese açık yayını YouTube Studio’dan kontrol et. Diğer platformlar ZIP paketiyle ilerler. [YouTube yükleme kılavuzu](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol)
 
-## Operating the local studio
+## İşletim
 
-**Workflow monitoring** supports pause, resume, cancel, and retry for eligible tasks. Emergency stop prevents new claims and job commits. A remote request already in progress can still succeed. A lost response after an upload starts is marked uncertain and requires reconciliation before a revision or another delivery attempt. Keep `agency.sqlite3` and its related files with the media directory when taking a backup. Stop both processes before making a file-copy backup.
+**İş akışı takibi** bölümünde uygun görevleri duraklatabilir, sürdürebilir, iptal edebilir veya tekrar deneyebilirsin. Acil durdurma yeni görevlerin başlamasını ve iş sonuçlarının kaydedilmesini engeller. Başlamış bir dış istek yine de tamamlanabilir. Yükleme yanıtı kaybolursa sistem sonucu belirsiz olarak işaretler ve yeni teslimattan veya kurgu değişikliğinden önce operatör doğrulaması ister. Dosya yedeği almadan önce iki işlemi de durdur. SQLite dosyalarını ve medya klasörünü birlikte yedekle.
 
-Fact review checks supplied claims against the supplied source excerpts. Editors still determine whether the source is reliable and the excerpt supports the full claim. Reviewers can attach a source and excerpt to a scene and must explain approval of uncertain claims. The baseline uses original, procedural graphics and records uploaded asset source and rights information.
+İddia incelemesi girilen metinleri kaynak alıntılarıyla karşılaştırır. Kaynak güvenilirliğini ve bağlamı editör doğrular. Belirsiz iddiaların onayı gerekçe gerektirir. Stüdyo tarafından üretilen görseller özgündür. İçe aktarılan medya için kaynak ve lisans kaydedilir.
 
-Experiments change the opening title while holding topic, format, and local narration constant. They require snapshots collected two calendar days after publication and display sample sizes before estimating an effect. Brand changes and strategy recommendations require explicit approval.
+Deneyler konu, biçim ve yerel seslendirmeyi sabit tutarak açılış başlığını değiştirir. Yayımdan sonraki ikinci takvim gününde alınan ölçümler karşılaştırılır. Marka ve strateji değişiklikleri editör onayı gerektirir.
 
-## Tests and project notes
+## Testler ve proje belgeleri
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -v
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-See [validation results](docs/validation.md), the [development roadmap](docs/roadmap.md), [technical decisions](docs/decisions.md), and the [review of all twelve repositories](docs/repository-review.md).
+[Doğrulama sonuçları](docs/validation.md) · [Yol haritası](docs/roadmap.md) · [Teknik kararlar](docs/decisions.md) · [On iki depo incelemesi](docs/repository-review.md)
 
-## Remaining work
+## Kalan işler
 
-- Verify production OAuth credentials, permission scopes, metric availability, token refresh, and the private YouTube upload with operator-authorized accounts.
-- Add connected public publishing and comment delivery if the appropriate platform and use case are approved. Instagram and TikTok exports are ready for manual handoff. TikTok Direct Post excludes private upload utilities. [TikTok content sharing guidelines](https://developers.tiktok.com/docs/en/content-sharing-guidelines)
-- Add additional permitted competitor data feeds and independent primary-source discovery. The MVP uses operator-entered observations, authorized CSVs, and supplied evidence excerpts.
-- Gather actual editorial quality, revision, and cost measurements before selecting Claude for recurrent work. Collect reliable experiment data before introducing predictive models.
+- Yetkili hesaplarla OAuth kapsamlarını, metrikleri, belirteç yenilemeyi ve özel YouTube yüklemesini doğrula.
+- Uygun platform izinleri alındığında herkese açık yayın ve yorum gönderimi ekle. Instagram ve TikTok paketleri manuel teslimata hazır. TikTok Direct Post kuralları özel yükleme araçlarını kapsam dışında bırakıyor. [TikTok paylaşım kuralları](https://developers.tiktok.com/docs/en/content-sharing-guidelines)
+- İzinli rakip veri kaynakları ve bağımsız birincil kaynak keşfi ekle. Bu sürüm manuel gözlemleri, izinli CSV’leri ve sağlanan alıntıları kullanır.
+- Claude’u düzenli üretimde kullanmadan önce editoryal kalite, revizyon ve maliyet ölçümlerini karşılaştır. Tahmin modelleri için güvenilir deney verisi topla.

@@ -17,13 +17,13 @@ def handlers():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AI Media Agency")
+    parser = argparse.ArgumentParser(description="Yapay Zekâ Destekli Medya Ajansı")
     commands = parser.add_subparsers(dest="command", required=True)
-    web = commands.add_parser("web", help="Serve the local management interface")
+    web = commands.add_parser("web", help="Yerel yönetim arayüzünü başlat")
     web.add_argument("--port", type=int, default=8000)
-    worker = commands.add_parser("worker", help="Process persisted workflow jobs")
+    worker = commands.add_parser("worker", help="Kayıtlı iş akışı görevlerini çalıştır")
     worker.add_argument("--once", action="store_true")
-    demo = commands.add_parser("demo", help="Render an isolated offline sample")
+    demo = commands.add_parser("demo", help="Yalıtılmış, çevrimdışı bir örnek oluştur")
     demo.add_argument("--output", type=Path, default=Path("data/demo"))
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
