@@ -1,0 +1,1490 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Editorial seed and import backlog; not an approval or source verification record.",
+  "brand": {
+    "name": "Beyond the Interface",
+    "niche": "Hidden Technology and Internet Infrastructure",
+    "audience": "English-speaking curious beginners and technology enthusiasts",
+    "tone": "Curious, witty, mysterious, fast-paced",
+    "voice": "kokoro:am_adam",
+    "accent": "#7C3AED",
+    "rules": "Explain technology in simple English. Use original scripts, strong hooks, reliable sources, clear analogies and relevant visuals."
+  },
+  "defaults": {
+    "language": "en-US",
+    "duration_seconds_range": [
+      30,
+      60
+    ],
+    "human_approval_required": [
+      "niche",
+      "brand",
+      "weekly_strategy",
+      "fact_review",
+      "final_video",
+      "comments",
+      "performance",
+      "strategy_changes",
+      "budget",
+      "sponsorship"
+    ],
+    "auto_publish": false,
+    "source_policy": "Research targets are leads, not verified evidence. Resolve exact URLs and excerpts before human fact review.",
+    "asset_policy": "Use original or licensed assets. Record source and license. No unapproved paid requests."
+  },
+  "videos": [
+    {
+      "id": "HT-001",
+      "status": "draft",
+      "topic": "How the Internet Crosses Oceans",
+      "hook": "The internet lives underwater.",
+      "category": "Submarine cable systems, fiber optics",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "The internet lives underwater.",
+          "script": "The internet lives underwater. When data travels between continents, it often moves through fiber-optic cables laid across the ocean floor.",
+          "caption": "The internet lives underwater. When data travels between continents, it often moves through fiber-optic cables laid across the ocean floor.",
+          "visual_prompt": "Ocean floor cable map",
+          "asset_search_terms": "Ocean floor cable map",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The internet lives underwater. When data travels between continents, it often moves through fiber-optic cables laid across the ocean floor.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Submarine cable systems, fiber optics",
+          "script": "Inside those cables, information travels as pulses of light. Equipment along the route helps maintain the signal over enormous distances.",
+          "caption": "Inside those cables, information travels as pulses of light. Equipment along the route helps maintain the signal over enormous distances.",
+          "visual_prompt": "Cross-section of a fiber cable with light pulses",
+          "asset_search_terms": "Cross-section of a fiber cable with light pulses",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Inside those cables, information travels as pulses of light. Equipment along the route helps maintain the signal over enormous distances.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "Satellites are useful, but undersea cables are a major part of global connectivity. Next time you send a message overseas, think about the ocean beneath it.",
+          "caption": "Satellites are useful, but undersea cables are a major part of global connectivity. Next time you send a message overseas, think about the ocean beneath it.",
+          "visual_prompt": "World map showing two connected continents",
+          "asset_search_terms": "World map showing two connected continents",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Satellites are useful, but undersea cables are a major part of global connectivity. Next time you send a message overseas, think about the ocean beneath it.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "ITU submarine cables",
+        "NOAA submarine cables"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "The internet lives underwater. How the Internet Crosses Oceans explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-002",
+      "status": "draft",
+      "topic": "How Incognito Mode Really Works",
+      "hook": "Incognito mode doesn't make you invisible.",
+      "category": "Browser privacy",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "Incognito mode doesn't make you invisible.",
+          "script": "Incognito mode doesn't make you invisible. It mainly changes what your browser remembers after you close the private session.",
+          "caption": "Incognito mode doesn't make you invisible. It mainly changes what your browser remembers after you close the private session.",
+          "visual_prompt": "Private browser window",
+          "asset_search_terms": "Private browser window",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Incognito mode doesn't make you invisible. It mainly changes what your browser remembers after you close the private session.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Browser privacy",
+          "script": "Your browser can discard the session's history and cookies. But websites, network operators, and your internet provider may still have ways to observe your activity.",
+          "caption": "Your browser can discard the session's history and cookies. But websites, network operators, and your internet provider may still have ways to observe your activity.",
+          "visual_prompt": "Cookies fading while network signals remain",
+          "asset_search_terms": "Cookies fading while network signals remain",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Your browser can discard the session's history and cookies. But websites, network operators, and your internet provider may still have ways to observe your activity.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "Think of it as cleaning your desk, not disappearing from the room. Private browsing is useful, but it is not the same thing as anonymity.",
+          "caption": "Think of it as cleaning your desk, not disappearing from the room. Private browsing is useful, but it is not the same thing as anonymity.",
+          "visual_prompt": "Desk cleanup versus visible network",
+          "asset_search_terms": "Desk cleanup versus visible network",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Think of it as cleaning your desk, not disappearing from the room. Private browsing is useful, but it is not the same thing as anonymity.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "Google Chrome Help: browse in incognito mode",
+        "Mozilla private browsing"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "Incognito mode doesn't make you invisible. How Incognito Mode Really Works explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-003",
+      "status": "draft",
+      "topic": "What Happens When You Visit a Website?",
+      "hook": "One click starts an entire chain of events.",
+      "category": "HTTP, DNS, TLS",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "One click starts an entire chain of events.",
+          "script": "One click starts an entire chain of events. Your browser needs to find the server that can deliver the website.",
+          "caption": "One click starts an entire chain of events. Your browser needs to find the server that can deliver the website.",
+          "visual_prompt": "Browser URL and DNS request",
+          "asset_search_terms": "Browser URL and DNS request",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "One click starts an entire chain of events. Your browser needs to find the server that can deliver the website.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "HTTP, DNS, TLS",
+          "script": "It may look up the address through DNS and establish a secure connection. Then it sends requests for the page and its resources.",
+          "caption": "It may look up the address through DNS and establish a secure connection. Then it sends requests for the page and its resources.",
+          "visual_prompt": "Encrypted connection and HTTP packets",
+          "asset_search_terms": "Encrypted connection and HTTP packets",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "It may look up the address through DNS and establish a secure connection. Then it sends requests for the page and its resources.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "The browser interprets the returned code and assembles the page on your screen. What feels like one action is a coordinated conversation between systems.",
+          "caption": "The browser interprets the returned code and assembles the page on your screen. What feels like one action is a coordinated conversation between systems.",
+          "visual_prompt": "HTML CSS JavaScript assembling a page",
+          "asset_search_terms": "HTML CSS JavaScript assembling a page",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The browser interprets the returned code and assembles the page on your screen. What feels like one action is a coordinated conversation between systems.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "MDN How the web works",
+        "IETF HTTP and TLS specifications"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "One click starts an entire chain of events. What Happens When You Visit a Website? explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-004",
+      "status": "draft",
+      "topic": "How Deleted Files Can Be Recovered",
+      "hook": "Deleted doesn't always mean gone.",
+      "category": "File systems and storage",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "Deleted doesn't always mean gone.",
+          "script": "Deleted doesn't always mean gone. Some file systems remove the reference to a file before its underlying storage is overwritten.",
+          "caption": "Deleted doesn't always mean gone. Some file systems remove the reference to a file before its underlying storage is overwritten.",
+          "visual_prompt": "File index with removed entry",
+          "asset_search_terms": "File index with removed entry",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Deleted doesn't always mean gone. Some file systems remove the reference to a file before its underlying storage is overwritten.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "File systems and storage",
+          "script": "Recovery tools can sometimes find remaining data. But solid-state drives, encryption, and automatic storage management can make recovery much harder.",
+          "caption": "Recovery tools can sometimes find remaining data. But solid-state drives, encryption, and automatic storage management can make recovery much harder.",
+          "visual_prompt": "Storage blocks with remaining data",
+          "asset_search_terms": "Storage blocks with remaining data",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Recovery tools can sometimes find remaining data. But solid-state drives, encryption, and automatic storage management can make recovery much harder.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "So deletion and secure erasure are different things. Never assume a recovered file is guaranteed, or that ordinary deletion always destroys its contents.",
+          "caption": "So deletion and secure erasure are different things. Never assume a recovered file is guaranteed, or that ordinary deletion always destroys its contents.",
+          "visual_prompt": "SSD and encryption lock comparison",
+          "asset_search_terms": "SSD and encryption lock comparison",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "So deletion and secure erasure are different things. Never assume a recovered file is guaranteed, or that ordinary deletion always destroys its contents.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "NIST SP 800-88 media sanitization",
+        "Microsoft Windows File Recovery documentation"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "Deleted doesn't always mean gone. How Deleted Files Can Be Recovered explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-005",
+      "status": "draft",
+      "topic": "How Google Maps Predicts Traffic",
+      "hook": "Your phone can help predict traffic jams.",
+      "category": "Traffic estimation",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "Your phone can help predict traffic jams.",
+          "script": "Your phone can help predict traffic jams. Navigation systems can estimate traffic by combining observations of movement with road information.",
+          "caption": "Your phone can help predict traffic jams. Navigation systems can estimate traffic by combining observations of movement with road information.",
+          "visual_prompt": "Cars as anonymous moving dots",
+          "asset_search_terms": "Cars as anonymous moving dots",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Your phone can help predict traffic jams. Navigation systems can estimate traffic by combining observations of movement with road information.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Traffic estimation",
+          "script": "Historical patterns can help predict what usually happens on a road. Recent measurements can help detect changes, like an unexpected slowdown.",
+          "caption": "Historical patterns can help predict what usually happens on a road. Recent measurements can help detect changes, like an unexpected slowdown.",
+          "visual_prompt": "Historical traffic curve and live slowdown",
+          "asset_search_terms": "Historical traffic curve and live slowdown",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Historical patterns can help predict what usually happens on a road. Recent measurements can help detect changes, like an unexpected slowdown.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "The result is an estimated arrival time, not a promise. A traffic model is constantly trying to understand a world that keeps changing.",
+          "caption": "The result is an estimated arrival time, not a promise. A traffic model is constantly trying to understand a world that keeps changing.",
+          "visual_prompt": "Map route with changing ETA",
+          "asset_search_terms": "Map route with changing ETA",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The result is an estimated arrival time, not a promise. A traffic model is constantly trying to understand a world that keeps changing.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "Google Maps official traffic prediction articles",
+        "Google Maps Help"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "Your phone can help predict traffic jams. How Google Maps Predicts Traffic explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-006",
+      "status": "draft",
+      "topic": "How GPUs Power Artificial Intelligence",
+      "hook": "Why is a gaming chip so good at AI?",
+      "category": "Parallel computing",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "Why is a gaming chip so good at AI?",
+          "script": "Why is a gaming chip so good at AI? Graphics processors were built to perform many calculations in parallel.",
+          "caption": "Why is a gaming chip so good at AI? Graphics processors were built to perform many calculations in parallel.",
+          "visual_prompt": "CPU versus GPU grid",
+          "asset_search_terms": "CPU versus GPU grid",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Why is a gaming chip so good at AI? Graphics processors were built to perform many calculations in parallel.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Parallel computing",
+          "script": "Neural networks also depend on large numbers of mathematical operations. GPUs can execute many of those operations together, especially matrix computations.",
+          "caption": "Neural networks also depend on large numbers of mathematical operations. GPUs can execute many of those operations together, especially matrix computations.",
+          "visual_prompt": "Matrix multiplication tiles",
+          "asset_search_terms": "Matrix multiplication tiles",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Neural networks also depend on large numbers of mathematical operations. GPUs can execute many of those operations together, especially matrix computations.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "A CPU is versatile, while a GPU excels at suitable parallel workloads. That makes graphics hardware useful far beyond video games.",
+          "caption": "A CPU is versatile, while a GPU excels at suitable parallel workloads. That makes graphics hardware useful far beyond video games.",
+          "visual_prompt": "Neural network training visualization",
+          "asset_search_terms": "Neural network training visualization",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "A CPU is versatile, while a GPU excels at suitable parallel workloads. That makes graphics hardware useful far beyond video games.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "NVIDIA CUDA programming guide",
+        "NVIDIA AI computing documentation"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "Why is a gaming chip so good at AI? How GPUs Power Artificial Intelligence explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-007",
+      "status": "draft",
+      "topic": "How DNS Works",
+      "hook": "The internet has its own phonebook.",
+      "category": "Domain name system",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "The internet has its own phonebook.",
+          "script": "The internet has its own phonebook. You remember a domain name, but network connections need an address.",
+          "caption": "The internet has its own phonebook. You remember a domain name, but network connections need an address.",
+          "visual_prompt": "Domain name transforming into IP address",
+          "asset_search_terms": "Domain name transforming into IP address",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The internet has its own phonebook. You remember a domain name, but network connections need an address.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Domain name system",
+          "script": "DNS resolvers look up records and may use cached answers or ask other DNS servers. These records can tell your device where to connect.",
+          "caption": "DNS resolvers look up records and may use cached answers or ask other DNS servers. These records can tell your device where to connect.",
+          "visual_prompt": "Resolver cache and DNS hierarchy",
+          "asset_search_terms": "Resolver cache and DNS hierarchy",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "DNS resolvers look up records and may use cached answers or ask other DNS servers. These records can tell your device where to connect.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "DNS translates memorable names into useful network information. Without it, finding services online would be much less convenient.",
+          "caption": "DNS translates memorable names into useful network information. Without it, finding services online would be much less convenient.",
+          "visual_prompt": "Browser connecting to a server",
+          "asset_search_terms": "Browser connecting to a server",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "DNS translates memorable names into useful network information. Without it, finding services online would be much less convenient.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "ICANN DNS explainer",
+        "IETF RFC 1034 and RFC 1035"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "The internet has its own phonebook. How DNS Works explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-008",
+      "status": "draft",
+      "topic": "Why QR Codes Work When Damaged",
+      "hook": "This broken QR code can still work.",
+      "category": "Error correction",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "This broken QR code can still work.",
+          "script": "This broken QR code can still work. A QR code contains more than just the information you want to store.",
+          "caption": "This broken QR code can still work. A QR code contains more than just the information you want to store.",
+          "visual_prompt": "Original QR-like schematic and damaged version",
+          "asset_search_terms": "Original QR-like schematic and damaged version",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "This broken QR code can still work. A QR code contains more than just the information you want to store.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Error correction",
+          "script": "It also contains error correction data. A scanner can use that extra information to reconstruct some missing or incorrect parts.",
+          "caption": "It also contains error correction data. A scanner can use that extra information to reconstruct some missing or incorrect parts.",
+          "visual_prompt": "Redundant code blocks",
+          "asset_search_terms": "Redundant code blocks",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "It also contains error correction data. A scanner can use that extra information to reconstruct some missing or incorrect parts.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "The amount of damage it can tolerate depends on the code and the damage pattern. Redundancy is what makes the trick possible.",
+          "caption": "The amount of damage it can tolerate depends on the code and the damage pattern. Redundancy is what makes the trick possible.",
+          "visual_prompt": "Scanner recovering data; label illustration not scannable",
+          "asset_search_terms": "Scanner recovering data; label illustration not scannable",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The amount of damage it can tolerate depends on the code and the damage pattern. Redundancy is what makes the trick possible.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "DENSO WAVE QR Code error correction documentation"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "This broken QR code can still work. Why QR Codes Work When Damaged explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-009",
+      "status": "draft",
+      "topic": "What Happens During a DDoS Attack?",
+      "hook": "Imagine a million visitors at one door.",
+      "category": "Network availability",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "Imagine a million visitors at one door.",
+          "script": "Imagine a million visitors at one door. A distributed denial-of-service attack tries to overwhelm a system using traffic or requests from multiple sources.",
+          "caption": "Imagine a million visitors at one door. A distributed denial-of-service attack tries to overwhelm a system using traffic or requests from multiple sources.",
+          "visual_prompt": "Many incoming traffic arrows",
+          "asset_search_terms": "Many incoming traffic arrows",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Imagine a million visitors at one door. A distributed denial-of-service attack tries to overwhelm a system using traffic or requests from multiple sources.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Network availability",
+          "script": "The targeted network or service can run out of available capacity. Legitimate visitors may then experience delays or lose access.",
+          "caption": "The targeted network or service can run out of available capacity. Legitimate visitors may then experience delays or lose access.",
+          "visual_prompt": "Server bottleneck",
+          "asset_search_terms": "Server bottleneck",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The targeted network or service can run out of available capacity. Legitimate visitors may then experience delays or lose access.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "Defenders can use filtering and distributed infrastructure to absorb or reduce malicious traffic. The challenge is keeping real users connected.",
+          "caption": "Defenders can use filtering and distributed infrastructure to absorb or reduce malicious traffic. The challenge is keeping real users connected.",
+          "visual_prompt": "Defensive filtering and legitimate traffic",
+          "asset_search_terms": "Defensive filtering and legitimate traffic",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Defenders can use filtering and distributed infrastructure to absorb or reduce malicious traffic. The challenge is keeping real users connected.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "CISA DDoS guidance",
+        "Cloudflare learning center DDoS"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "Imagine a million visitors at one door. What Happens During a DDoS Attack? explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-010",
+      "status": "draft",
+      "topic": "How Password Managers Protect You",
+      "hook": "One password can protect hundreds of others.",
+      "category": "Credential security",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "One password can protect hundreds of others.",
+          "script": "One password can protect hundreds of others. A password manager can store unique credentials in an encrypted vault.",
+          "caption": "One password can protect hundreds of others. A password manager can store unique credentials in an encrypted vault.",
+          "visual_prompt": "Encrypted vault and unique keys",
+          "asset_search_terms": "Encrypted vault and unique keys",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "One password can protect hundreds of others. A password manager can store unique credentials in an encrypted vault.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Credential security",
+          "script": "Instead of reusing a password everywhere, you can generate different ones for different services. This limits the damage when one service suffers a breach.",
+          "caption": "Instead of reusing a password everywhere, you can generate different ones for different services. This limits the damage when one service suffers a breach.",
+          "visual_prompt": "Separate accounts with separate passwords",
+          "asset_search_terms": "Separate accounts with separate passwords",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Instead of reusing a password everywhere, you can generate different ones for different services. This limits the damage when one service suffers a breach.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "Protect the vault with a strong master credential and available additional authentication. A password manager reduces risk, but it cannot remove every security threat.",
+          "caption": "Protect the vault with a strong master credential and available additional authentication. A password manager reduces risk, but it cannot remove every security threat.",
+          "visual_prompt": "Vault with additional authentication",
+          "asset_search_terms": "Vault with additional authentication",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Protect the vault with a strong master credential and available additional authentication. A password manager reduces risk, but it cannot remove every security threat.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "CISA Use Strong Passwords",
+        "NIST digital identity guidelines"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "One password can protect hundreds of others. How Password Managers Protect You explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-011",
+      "status": "draft",
+      "topic": "How a CDN Makes Websites Faster",
+      "hook": "The same website can be closer than you think.",
+      "category": "Content delivery networks",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "The same website can be closer than you think.",
+          "script": "The same website can be closer than you think. A content delivery network places resources on servers distributed across different locations.",
+          "caption": "The same website can be closer than you think. A content delivery network places resources on servers distributed across different locations.",
+          "visual_prompt": "World map with edge servers",
+          "asset_search_terms": "World map with edge servers",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The same website can be closer than you think. A content delivery network places resources on servers distributed across different locations.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Content delivery networks",
+          "script": "When suitable content is cached near you, your request may travel a shorter route. This can reduce delays and pressure on the original server.",
+          "caption": "When suitable content is cached near you, your request may travel a shorter route. This can reduce delays and pressure on the original server.",
+          "visual_prompt": "Cache hit and origin request comparison",
+          "asset_search_terms": "Cache hit and origin request comparison",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "When suitable content is cached near you, your request may travel a shorter route. This can reduce delays and pressure on the original server.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "Think of a CDN as a network of local warehouses for digital content. Not every request is cached, but the right ones can arrive faster.",
+          "caption": "Think of a CDN as a network of local warehouses for digital content. Not every request is cached, but the right ones can arrive faster.",
+          "visual_prompt": "Digital warehouse analogy",
+          "asset_search_terms": "Digital warehouse analogy",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Think of a CDN as a network of local warehouses for digital content. Not every request is cached, but the right ones can arrive faster.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "Cloudflare CDN learning center",
+        "MDN HTTP caching"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "The same website can be closer than you think. How a CDN Makes Websites Faster explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-012",
+      "status": "draft",
+      "topic": "Why HTTPS Needs Certificates",
+      "hook": "A padlock is not a promise that a website is honest.",
+      "category": "TLS and authentication",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "A padlock is not a promise that a website is honest.",
+          "script": "A padlock is not a promise that a website is honest. HTTPS uses TLS to protect the connection between your browser and a server.",
+          "caption": "A padlock is not a promise that a website is honest. HTTPS uses TLS to protect the connection between your browser and a server.",
+          "visual_prompt": "Browser padlock",
+          "asset_search_terms": "Browser padlock",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "A padlock is not a promise that a website is honest. HTTPS uses TLS to protect the connection between your browser and a server.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "TLS and authentication",
+          "script": "Certificates help your browser verify the identity associated with the domain. Encryption helps prevent other parties from reading or tampering with traffic in transit.",
+          "caption": "Certificates help your browser verify the identity associated with the domain. Encryption helps prevent other parties from reading or tampering with traffic in transit.",
+          "visual_prompt": "Certificate chain and encrypted channel",
+          "asset_search_terms": "Certificate chain and encrypted channel",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Certificates help your browser verify the identity associated with the domain. Encryption helps prevent other parties from reading or tampering with traffic in transit.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "But a malicious website can also use HTTPS. A protected connection is important, yet it does not prove the content itself is trustworthy.",
+          "caption": "But a malicious website can also use HTTPS. A protected connection is important, yet it does not prove the content itself is trustworthy.",
+          "visual_prompt": "Secure connection to two different site types",
+          "asset_search_terms": "Secure connection to two different site types",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "But a malicious website can also use HTTPS. A protected connection is important, yet it does not prove the content itself is trustworthy.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "MDN HTTPS",
+        "IETF RFC 8446",
+        "Let's Encrypt documentation"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "A padlock is not a promise that a website is honest. Why HTTPS Needs Certificates explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-013",
+      "status": "draft",
+      "topic": "How Bluetooth Devices Communicate",
+      "hook": "Your headphones are talking over invisible radio waves.",
+      "category": "Wireless communication",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "Your headphones are talking over invisible radio waves.",
+          "script": "Your headphones are talking over invisible radio waves. Bluetooth allows nearby devices to exchange information wirelessly.",
+          "caption": "Your headphones are talking over invisible radio waves. Bluetooth allows nearby devices to exchange information wirelessly.",
+          "visual_prompt": "Headphones and phone with radio waves",
+          "asset_search_terms": "Headphones and phone with radio waves",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Your headphones are talking over invisible radio waves. Bluetooth allows nearby devices to exchange information wirelessly.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Wireless communication",
+          "script": "Devices discover and connect using defined protocols. Depending on the application, they can use different profiles and power-saving techniques.",
+          "caption": "Devices discover and connect using defined protocols. Depending on the application, they can use different profiles and power-saving techniques.",
+          "visual_prompt": "Device discovery and connection",
+          "asset_search_terms": "Device discovery and connection",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Devices discover and connect using defined protocols. Depending on the application, they can use different profiles and power-saving techniques.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "The same general technology supports headphones, keyboards, sensors, and other devices. The protocols determine how each conversation works.",
+          "caption": "The same general technology supports headphones, keyboards, sensors, and other devices. The protocols determine how each conversation works.",
+          "visual_prompt": "Different Bluetooth device icons",
+          "asset_search_terms": "Different Bluetooth device icons",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The same general technology supports headphones, keyboards, sensors, and other devices. The protocols determine how each conversation works.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "Bluetooth SIG technology overview"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "Your headphones are talking over invisible radio waves. How Bluetooth Devices Communicate explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-014",
+      "status": "draft",
+      "topic": "Why Databases Use Indexes",
+      "hook": "A database doesn't always read every row.",
+      "category": "Database indexing",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "A database doesn't always read every row.",
+          "script": "A database doesn't always read every row. An index can help it locate relevant records without scanning an entire table.",
+          "caption": "A database doesn't always read every row. An index can help it locate relevant records without scanning an entire table.",
+          "visual_prompt": "Rows and full scan",
+          "asset_search_terms": "Rows and full scan",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "A database doesn't always read every row. An index can help it locate relevant records without scanning an entire table.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Database indexing",
+          "script": "Like an index at the back of a book, it provides a faster path to certain information. The database still decides whether using an index makes sense.",
+          "caption": "Like an index at the back of a book, it provides a faster path to certain information. The database still decides whether using an index makes sense.",
+          "visual_prompt": "Index tree pointing to rows",
+          "asset_search_terms": "Index tree pointing to rows",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Like an index at the back of a book, it provides a faster path to certain information. The database still decides whether using an index makes sense.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "Indexes require storage and maintenance when data changes. Faster reads can come with extra work for writes.",
+          "caption": "Indexes require storage and maintenance when data changes. Faster reads can come with extra work for writes.",
+          "visual_prompt": "Read and write trade-off scale",
+          "asset_search_terms": "Read and write trade-off scale",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "Indexes require storage and maintenance when data changes. Faster reads can come with extra work for writes.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "PostgreSQL documentation: introduction to indexes"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "A database doesn't always read every row. Why Databases Use Indexes explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    },
+    {
+      "id": "HT-015",
+      "status": "draft",
+      "topic": "How AI Turns Text Into Tokens",
+      "hook": "AI doesn't read your sentence the way you do.",
+      "category": "Language model tokenization",
+      "language": "en-US",
+      "target_duration_seconds": 40,
+      "scenes": [
+        {
+          "title": "AI doesn't read your sentence the way you do.",
+          "script": "AI doesn't read your sentence the way you do. Language models commonly split text into units called tokens.",
+          "caption": "AI doesn't read your sentence the way you do. Language models commonly split text into units called tokens.",
+          "visual_prompt": "Sentence splitting into colored tokens",
+          "asset_search_terms": "Sentence splitting into colored tokens",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "AI doesn't read your sentence the way you do. Language models commonly split text into units called tokens.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "Language model tokenization",
+          "script": "A token can represent a word, part of a word, punctuation, or another piece of text. The exact split depends on the tokenizer.",
+          "caption": "A token can represent a word, part of a word, punctuation, or another piece of text. The exact split depends on the tokenizer.",
+          "visual_prompt": "Token IDs entering model",
+          "asset_search_terms": "Token IDs entering model",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "A token can represent a word, part of a word, punctuation, or another piece of text. The exact split depends on the tokenizer.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        },
+        {
+          "title": "The takeaway",
+          "script": "The model processes these units and predicts what may follow. That is one reason spelling, language, and formatting can affect how much text fits into a model's context.",
+          "caption": "The model processes these units and predicts what may follow. That is one reason spelling, language, and formatting can affect how much text fits into a model's context.",
+          "visual_prompt": "Next-token prediction blocks",
+          "asset_search_terms": "Next-token prediction blocks",
+          "visual_id": null,
+          "audio_id": null,
+          "claims": [
+            {
+              "claim": "The model processes these units and predicts what may follow. That is one reason spelling, language, and formatting can affect how much text fits into a model's context.",
+              "url": null,
+              "excerpt": null,
+              "status": "needs_verification"
+            }
+          ]
+        }
+      ],
+      "source_research_targets": [
+        "Hugging Face tokenizers documentation",
+        "OpenAI tokenizer documentation"
+      ],
+      "fact_check_status": "pending",
+      "final_video_approval": "pending",
+      "publication": {
+        "status": "not_scheduled",
+        "platforms": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "caption": "AI doesn't read your sentence the way you do. How AI Turns Text Into Tokens explained.",
+        "hashtags": [
+          "#Technology",
+          "#TechExplained",
+          "#HowItWorks"
+        ],
+        "external_ids": {}
+      },
+      "production": {
+        "voice": "kokoro:am_adam",
+        "visual_style": "dark cinematic technical motion graphics",
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "fps": 30,
+        "background_music": "optional licensed instrumental; quiet under narration",
+        "video_path": null,
+        "subtitle_path": null
+      },
+      "metrics": null
+    }
+  ]
+}
