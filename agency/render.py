@@ -8,6 +8,9 @@ import subprocess
 from tempfile import TemporaryDirectory
 import textwrap
 import wave
+import json
+from urllib.request import Request, build_opener, ProxyHandler
+from .providers import NoRedirect
 
 from imageio_ffmpeg import get_ffmpeg_exe
 from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
@@ -63,7 +66,32 @@ def validate_asset(kind, data):
         raise RuleError("The media file is damaged or unsupported") from exc
 
 
+def narrate_kokoro(text, voice, output):
+    """Use a self-hosted Kokoro server on loopback; never silently fall back."""
+    preset = voice.removeprefix("kokoro:")
+    if not re.fullmatch(r"[ab][mf]_[a-z0-9_]{1,40}", preset):
+        raise RuleError("Select an English Kokoro voice such as kokoro:am_adam")
+    payload = json.dumps({"model": "kokoro", "input": text, "voice": preset,
+                          "response_format": "wav", "speed": 1.0}).encode("utf-8")
+    request = Request("http://127.0.0.1:8880/v1/audio/speech", data=payload,
+                      headers={"Content-Type": "application/json", "Accept": "audio/wav"})
+    try:
+        with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=90) as response:
+            data = response.read(12_000_001)
+        if not 0 < len(data) <= 12_000_000:
+            raise RuleError("Kokoro returned an empty or oversized audio file")
+        with wave.open(BytesIO(data), "rb") as audio:
+            if not 1 <= audio.getnframes() / audio.getframerate() <= 30:
+                raise RuleError("Kokoro narration must run one to 30 seconds")
+        output.write_bytes(data)
+    except (OSError, wave.Error, EOFError) as exc:
+        raise RuleError("Kokoro narration failed. Start the local Kokoro server on port 8880.") from exc
+    return voice
+
+
 def narrate(text, voice, output):
+    if voice.startswith("kokoro:"):
+        return narrate_kokoro(text, voice, output)
     request = output.with_suffix(".json")
     try:
         if os.name == "nt":
