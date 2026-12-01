@@ -1,0 +1,17 @@
+<div class="columns">
+<section class="panel padded"><h2>Konu ekle</h2>{{ ui.begin('topic',page) }}
+{{ ui.field('İngilizce konu başlığı','topic') }}{{ ui.area('Yapım notu veya kaynak ipucu','brief',optional=true) }}
+{{ ui.field('Öncelik (0–10)','priority','0',type='number') }}<button>Konu ekle</button></form></section>
+<section class="panel padded"><h2>Toplu içe aktar</h2><p>JSON, CSV veya her satırda bir konu bulunan TXT seç. CSV sütunları: topic, brief, priority.</p>
+{{ ui.begin('topic_import',page,'multipart/form-data') }}{{ ui.field('Konu dosyası','file',type='file') }}
+<button>Konuları içe aktar</button></form></section></div>
+<section class="panel padded"><h2>Konu listesi</h2>{% for item in backlog %}
+<details class="review"><summary>{{ item.topic }} · {{ item.priority }} {{ ui.status(item.status) }}</summary>
+<div class="review-body">{% if item.status == 'selected' %}<p>{{ item.brief }}</p>{% else %}
+{{ ui.begin('topic',page) }}<input type="hidden" name="topic_id" value="{{ item.id }}">
+{{ ui.field('Konu','topic',item.topic) }}{{ ui.area('Yapım notu','brief',item.brief,optional=true) }}
+{{ ui.field('Öncelik (0–10)','priority',item.priority,type='number') }}<button>Güncelle</button></form>
+{{ ui.begin('topic_status',page) }}<input type="hidden" name="topic_id" value="{{ item.id }}">
+<button class="secondary" name="status" value="{{ 'archived' if item.status == 'ready' else 'ready' }}">{{ 'Arşivle' if item.status == 'ready' else 'Listeye al' }}</button></form>
+{% endif %}</div></details>
+{% else %}<p>Henüz konu eklenmedi.</p>{% endfor %}</section>

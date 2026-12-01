@@ -17,7 +17,7 @@ from .production import assert_video, cut, media_path, revise_scene, start_proje
 def generate_demo(root, handlers):
     root.mkdir(parents=True, exist_ok=True)
     output = Path(mkdtemp(prefix="demo-", dir=root))
-    store = Store(Config(output))
+    store = Store(Config(output, provider="local", demonstration=True))
     day = datetime.now(ZoneInfo(store.config.timezone)).date()
 
     def approve(db, version_id, reason):

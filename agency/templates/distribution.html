@@ -12,6 +12,14 @@
 {% if item.status not in ['stale','abandoned','cancelled'] and item.version_id in approved_videos|map(attribute='id')|list %}<p><a href="{{ url_for('publication_package',publication_id=item.id) }}">Onaylı paketi indir</a></p>{% endif %}
 {{ ui.data_lines(item.package.metadata) }}
 {% if item.external_id %}<p>Platform kimliği {{ item.external_id }}</p>{% endif %}
+{% if item.id in postiz_drafts %}
+<p>Postiz · {{ postiz_drafts[item.id].status|label }} {{ postiz_drafts[item.id].external_id or '' }}</p>
+{% if postiz_drafts[item.id].status == 'stale' %}<p>Postiz’deki eski taslağı kaldır. Bu taslağın yerel onayı geçersiz.</p>{% endif %}
+{% elif postiz_available and item.mode == 'dry_run' and item.status in ['scheduled','simulated'] %}
+{{ ui.begin('postiz_draft',page) }}<input type="hidden" name="publication_id" value="{{ item.id }}">
+<label class="check"><input type="checkbox" name="authorized" value="yes" required>Onaylı MP4’ün ve açıklamanın Postiz’e taslak olarak aktarılmasına izin veriyorum</label>
+<button class="secondary">Postiz taslağı oluştur</button></form>
+{% endif %}
 {% if item.status in ['simulated','scheduled','uploaded_private','uncertain'] %}
 {{ ui.begin('receipt',page) }}<input type="hidden" name="publication_id" value="{{ item.id }}">
 <div class="form-grid">{{ ui.field('Yayımlanan video kimliği','external_id',item.external_id) }}{{ ui.field('Gerçek yayın zamanı','when',type='datetime-local') }}</div>

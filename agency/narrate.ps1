@@ -16,6 +16,7 @@ try {
     if ($Speaker.Voice.Culture.TwoLetterISOLanguageName -ne 'en') {
         throw 'The approved narrator must be English'
     }
+    $Speaker.Rate = [int]$Narration.rate
     $Speaker.SetOutputToWaveFile($Narration.path)
     $Speaker.Speak([string]$Narration.text)
     $Speaker.Voice.Name

@@ -3,6 +3,12 @@
 import re
 
 LABELS = {
+    "ready": "Hazır", "selected": "Üretime alındı", "archived": "Arşivlendi",
+    "draft": "Taslak", "uploading": "Yükleniyor", "creating": "Oluşturuluyor",
+    "postiz_draft": "Postiz taslağı", "speed": "Konuşma hızı", "music": "Müzik",
+    "visual_query": "Görsel arama terimi", "transcript": "Transkript",
+    "attribution": "Atıf", "visual_summary": "Görsel özeti", "rights": "Kullanım hakları",
+    "production_preset": "Üretim ön ayarı", "creator": "Eser sahibi", "asset_id": "Medya kimliği",
     "pending": "Bekliyor", "approved": "Onaylandı", "rejected": "Reddedildi",
     "superseded": "Yerine yeni sürüm geldi", "revision_requested": "Revizyon istendi",
     "queued": "Kuyrukta", "running": "Çalışıyor", "paused": "Duraklatıldı",

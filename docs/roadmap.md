@@ -7,3 +7,11 @@
 5. **Yayın ve analiz.** Platform paketleri, planlama, yorum onayları, metrikler ve raporlar. Kabul ölçütleri güvenli tekrar, eski onay ve bağlı olmayan sağlayıcı testleridir.
 6. **İyileştirme.** Geri bildirim, kontrollü deneyler, maliyet ve strateji önerileri. Kabul ölçütleri kalıcı deney ataması, karşılaştırma ve strateji onayıdır.
 7. **Doğrulama.** Yerel örnek çalıştırma, işleyiş ve bütçe testleri, kurulum rehberi ve dış entegrasyonların durumu.
+
+## Stüdyo genişletmesi
+
+1. Beş referansı ayrı dizinde klonla ve lisansları incele. Kokoro’yu gerçek WAV ve zaman damgalarıyla doğrula.
+2. Eklemeli SQLite şemasıyla kurulum, marka ön ayarı ve konu kuyruğunu ekle. Eski onay kayıtlarını taşıma testinde karşılaştır.
+3. Normal senaryoları yerel LLM ve izinli kaynak aramasıyla üret. Düzenlenebilir planlar, ses önizleme, lisanslı müzik, hareketli görüntü ve geçişleri test et.
+4. Onaylı güncel videodan Postiz taslak aktarımını test et. Canlı Postiz ve kota/scope doğrulamaları yetkili hesap veya API anahtarıyla yapılır.
+5. İzinli veri toplama kapsamını ve çok modlu modeli veri kalitesiyle birlikte genişlet. Gerçek yayın ayrı yetkilendirme gerektirir.

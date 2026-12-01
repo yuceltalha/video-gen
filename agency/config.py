@@ -9,8 +9,9 @@ class Config:
     data: Path
     timezone: str = "Europe/Istanbul"
     encoder: str = "auto"
-    provider: str = "local"
+    provider: str = "ollama"
     paid_enabled: bool = False
+    demonstration: bool = False
 
     def __post_init__(self):
         ZoneInfo(self.timezone)
@@ -25,6 +26,6 @@ class Config:
             data=Path(os.environ.get("AGENCY_DATA", "data")).resolve(),
             timezone=os.environ.get("AGENCY_TIMEZONE", "Europe/Istanbul"),
             encoder=os.environ.get("AGENCY_ENCODER", "auto"),
-            provider=os.environ.get("AGENCY_PROVIDER", "local"),
+            provider=os.environ.get("AGENCY_PROVIDER", "ollama"),
             paid_enabled=os.environ.get("AGENCY_ALLOW_PAID") == "yes",
         )

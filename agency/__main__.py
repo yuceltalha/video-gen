@@ -12,8 +12,9 @@ from .render import render_job
 
 
 def handlers():
+    from .postiz import draft_job
     return {"script": script_job, "render": render_job, "publication": publication_job,
-            "metrics": metrics_job, "report": report_job}
+            "metrics": metrics_job, "report": report_job, "postiz_draft": draft_job}
 
 
 def main():

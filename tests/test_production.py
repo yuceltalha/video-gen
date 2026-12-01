@@ -26,7 +26,7 @@ class Production(unittest.TestCase):
     def setUp(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.store = Store(Config(Path(folder.name)))
+        self.store = Store(Config(Path(folder.name), provider="local", demonstration=True))
 
     def test_revision_reopens_facts_and_preserves_history(self):
         project_id = setup_project(self.store)

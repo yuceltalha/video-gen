@@ -1,0 +1,51 @@
+{% if page in ['setup','brand'] %}
+<section class="panel padded">
+<h2>{{ '1. Marka ve hedef kitleyi belirle' if page == 'setup' else 'Marka kimliği öner' }}</h2>
+{% if page == 'setup' %}<p>Önerilen alanları düzenle ve onaya gönder. Ardından haftalık planı oluştur ve konu listeni ekle.</p>{% endif %}
+{% if brand_presets %}
+<p>Kayıtlı ön ayarlar</p>
+<div class="actions">{% for item in brand_presets %}<a href="{{ url_for('index',page=page,preset=item.id) }}">{{ item.name }}</a>{% endfor %}</div>
+{% endif %}
+{{ ui.begin(page,page) }}
+<input type="hidden" name="preset_id" value="{{ selected_preset.id if selected_preset else '' }}">
+<div class="form-grid">
+{{ ui.field('Marka adı','name',brand_fields.name) }}{{ ui.field('Editoryal ton','tone',brand_fields.tone) }}
+<label>İngilizce anlatıcı<input list="available-voices" name="voice" value="{{ brand_fields.voice }}" required></label>
+<label>Konuşma hızı<input type="number" name="speed" min="0.75" max="1.25" step="0.01" value="{{ brand_fields.speed }}" required></label>
+{{ ui.field('Vurgu rengi','accent',brand_fields.accent,type='color') }}
+{{ ui.field('Başlangıç nişi','interest',brand_fields.interest) }}
+</div>
+<datalist id="available-voices">{% for value,description in voices.items() %}<option value="{{ value }}">{{ description }}</option>{% endfor %}</datalist>
+{{ ui.area('Editoryal kurallar','rules',brand_fields.rules) }}
+{{ ui.field('Kaydedilecek ön ayarın adı','preset_name',selected_preset.name if selected_preset else '',optional=true) }}
+<div class="actions">
+<button>Onaya gönder</button>
+<button name="save_as_preset" value="yes" class="secondary">Marka ön ayarını kaydet</button>
+<button formaction="{{ url_for('action', action='voice_preview') }}" formtarget="_blank" formnovalidate class="secondary">Sesi dinle</button>
+</div>
+</form></section>
+{% endif %}
+{% if page in ['setup','settings'] %}
+<section class="panel padded">
+<h2>{{ '2. Üretim tercihlerini kaydet' if page == 'setup' else 'Üretim tercihleri' }}</h2>
+{{ ui.begin('production_options',page) }}
+<label>Video ön ayarı<select name="preset">{% for key,item in production_presets.items() %}
+<option value="{{ key }}" {% if key == selected_production_preset %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
+<label>Arka plan müziği<select name="music_id"><option value="">Müzik kullanma</option>
+{% for item in music %}<option value="{{ item.id }}" {% if item.id == selected_music %}selected{% endif %}>{{ item.source }}</option>{% endfor %}</select></label>
+<label class="check"><input type="checkbox" name="use_backlog" value="yes" {% if use_backlog %}checked{% endif %}>Sıradaki konuyu konu listesinden seç</label>
+<div class="form-grid">
+<label>Senaryo sağlayıcısı<select name="text_provider">
+<option value="">Çalışma ortamındaki ayar</option><option value="ollama" {% if preferred_text_provider == 'ollama' %}selected{% endif %}>Ollama</option>
+<option value="claude" {% if preferred_text_provider == 'claude' %}selected{% endif %}>Claude</option></select></label>
+{{ ui.field('Senaryo modeli','text_model',preferred_text_model,optional=true,placeholder='qwen2.5:1.5b') }}
+</div>
+<button>Tercihleri kaydet</button></form></section>
+{% endif %}
+{% if page == 'setup' %}
+<section class="panel padded"><h2>3. Haftalık planı onayla</h2>
+<p>{{ 'Marka ve niş onaylandı.' if active.brand and active.niche else 'Marka ve niş için editör onayı gerekiyor.' }}</p>
+<div class="actions"><a href="{{ url_for('index',page='approvals') }}">Onayları aç</a>
+<a href="{{ url_for('index',page='strategy') }}">İçerik stratejisine geç</a>
+<a href="{{ url_for('index',page='topics') }}">Konu listesini aç</a></div></section>
+{% endif %}

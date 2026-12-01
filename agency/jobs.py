@@ -44,6 +44,8 @@ def claim(store: Store, *, lease=90):
                WHERE status='running' AND lease_until<=? RETURNING id,status""", (now,)
         ).fetchall()
         for row in expired:
+            db.execute("""UPDATE postiz_drafts SET status='uncertain' WHERE job_id=?
+                          AND status IN ('uploading','creating')""", (row["id"],))
             event(db, "job.lease_expired", job_id=row["id"], status=row["status"])
         token = uuid4().hex
         row = db.execute(
@@ -85,6 +87,10 @@ def control(db, job_id: int, action: str):
     row = db.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
     if not row or row["status"] not in sources:
         raise RuleError("This workflow cannot change to the requested state")
+    if row["kind"] == "postiz_draft" and db.execute(
+        "SELECT 1 FROM postiz_drafts WHERE job_id=? AND status IN ('uploading','creating')", (job_id,)
+    ).fetchone():
+        raise RuleError("Postiz aktarımı başladı. Sonucu doğrulamadan bu işi değiştirme.")
     if row["kind"] == "publication":
         item = db.execute("SELECT * FROM publications WHERE job_id=?", (job_id,)).fetchone()
         if not item or item["status"] not in {"scheduled", "cancelled"}:

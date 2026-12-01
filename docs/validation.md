@@ -11,3 +11,12 @@ Testler görev kurtarmayı, tekrar deneme sınırlarını, yinelenen görevleri,
 Demo, açıkça etiketlenen örnek araştırma ve onay verileriyle 19,18 saniyelik bir H.264/AAC video, altyazı ve üç platform için ZIP paketi oluşturdu. NVIDIA GeForce RTX 4070 Ti, `h264_nvenc` ile 720 × 1280 videoyu kodladı.
 
 Canlı çağrılar operatör kimlik bilgileri ve izni gerektirir. Sağlayıcı hataları testlerde dış hesap API’lerine istek gönderilmeden sınandı. Tarayıcının adresi doğrulanamadığı için görsel tarayıcı kontrolü durdu. HTTP kontrolleri yerel sunucu ve Flask test istemcisiyle tamamlandı.
+
+## Stüdyo genişletmesi
+
+- `python -m unittest discover -v` ile 28 test geçti.
+- Var olan çalışma veritabanı salt okunur açıldı. Şema güncellemesi kopyasında doğrulandı ve asıl dosyanın SHA-256 özeti değişmedi. Eski onay satırlarının taşınmasını doğrulayan ayrı regresyon testi eklendi.
+- Yerel Kokoro WAV ve kelime zaman damgası istekleri, 18 yönetim ekranı ve önizleme akışı doğrulandı. Örnek, NVENC ile 14,24 saniyelik ve 12 altyazı bölümlü MP4 üretti.
+- RTX 4070 Ti üzerinde çalışan yerel Ollama ve `qwen2.5:1.5b`, denizaltı internet kabloları için üç konuya özgü sahne üretti. Oluşturulan iddia incelemesi editör onayı bekledi.
+- Üretim ön ayarı, hareketli MP4, ses miksajı, konu içe aktarma, RAG, Ollama yanıt sözleşmesi ve onaylı Postiz taslağı test edildi. Chatterbox bağlantısı ve Pexels/YouTube/Postiz ağ yanıtları test verileriyle sınandı. Chatterbox Turbo ağırlıkları indirme süresi sınırını aştığından gerçek Chatterbox sentezi doğrulanmadı.
+- Mevcut 15 konulu JSON, geçici bir veritabanına içe aktarıldı. Proje dosyası düzenlenmedi ve Git’e eklenmedi.

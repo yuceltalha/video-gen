@@ -23,7 +23,7 @@ class Distribution(unittest.TestCase):
     def setUp(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.store = Store(Config(Path(folder.name)))
+        self.store = Store(Config(Path(folder.name), provider="local", demonstration=True))
         self.registry = handlers()
         self.project = setup_project(self.store)
         run_once(self.store, self.registry)

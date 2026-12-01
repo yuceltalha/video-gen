@@ -1,0 +1,24 @@
+{% macro accounts() %}
+<label>Onaylı rakip<select name="competitor" required><option value="">Hesap seç</option>
+{% for item in competitors if item.status == 'approved' %}<option value="{{ item.id }}">{{ item.scope }}</option>{% endfor %}</select></label>
+{% endmacro %}
+{% if page == 'competitors' %}
+<div class="columns">
+<section class="panel padded"><h2>İzinli transkript ve görsel ekle</h2>
+{{ ui.begin('evidence',page,'multipart/form-data') }}{{ accounts() }}
+{{ ui.field('Kaynak adresi','url',type='url') }}{{ ui.field('Atıf','attribution') }}{{ ui.field('Lisans veya izin','rights') }}
+{{ ui.area('Araştırma notu','notes',optional=true) }}{{ ui.area('İzinli transkript','transcript',optional=true) }}
+{{ ui.field('İzinli JPEG veya PNG kare','frame',type='file',optional=true) }}<button>Kanıtı kaydet</button></form>
+</section>
+<section class="panel padded"><h2>YouTube Shorts verisi al</h2>
+<p>Onaylı bir rakibin herkese açık video üstverisini resmî API’den getirir ve bu ekranda gösterir.</p>
+{{ ui.begin('youtube_reference',page) }}{{ accounts() }}{{ ui.field('YouTube Shorts adresi','url',type='url') }}
+<button>Üstveriyi getir</button></form>
+{% if youtube_result %}{{ ui.data_lines(youtube_result) }}{% endif %}
+</section></div>
+{% else %}
+<section class="panel padded"><h2>Kaynak araması</h2>
+<form method="get" action="{{ url_for('index',page='research') }}">{{ ui.field('Konu veya anahtar kelime','query',evidence_query) }}<button>Kaynakları ara</button></form>
+{% for item in evidence_results %}{{ ui.data_lines(item) }}{% else %}{% if evidence_query %}<p>Eşleşen kaynak yok.</p>{% endif %}{% endfor %}
+</section>
+{% endif %}

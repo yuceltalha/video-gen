@@ -7,7 +7,7 @@ from urllib.error import URLError
 from agency.config import Config
 from agency.db import RuleError, Store, set_setting
 from agency.jobs import claim, enqueue
-from agency.providers import generate
+from agency.providers import SCRIPT_SCHEMA, generate
 
 
 CLAUDE_ENV = {
@@ -19,6 +19,23 @@ CLAUDE_ENV = {
 
 
 class Providers(unittest.TestCase):
+    def test_ollama_uses_local_structured_output(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        store = Store(Config(Path(temporary.name)))
+        with store.tx() as db:
+            enqueue(db, "script", "local-script", {"project": 1})
+        job = claim(store)
+        upstream = {"response": '{"scenes": []}', "prompt_eval_count": 14, "eval_count": 8}
+        with patch("agency.providers.request_json", return_value=upstream) as api:
+            result, usage = generate(store, job, "Explain submarine cabling.", model="fixture:1b")
+        self.assertEqual(api.call_args.args[0], "http://127.0.0.1:11434/api/generate")
+        payload = api.call_args.kwargs["payload"]
+        self.assertEqual(payload["format"], SCRIPT_SCHEMA)
+        self.assertEqual(payload["model"], "fixture:1b")
+        self.assertEqual(usage["output_tokens"], 8)
+        self.assertEqual(result["scenes"], [])
+
     def setup_job(self, paid_enabled):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

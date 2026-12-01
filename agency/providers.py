@@ -3,11 +3,38 @@ import json
 import os
 import re
 from urllib.error import URLError
-from urllib.request import Request, HTTPRedirectHandler, build_opener
+from urllib.parse import urlsplit
+from urllib.request import Request, HTTPRedirectHandler, ProxyHandler, build_opener
 
 from . import budget
 from .db import RuleError, decode, encode
 from .jobs import checkpoint
+
+
+SCRIPT_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["scenes"],
+    "properties": {"scenes": {
+        "type": "array", "minItems": 2, "maxItems": 5,
+        "items": {
+            "type": "object", "required": ["title", "script", "visual_query", "claims"],
+            "additionalProperties": False,
+            "properties": {
+                "title": {"type": "string", "minLength": 1, "maxLength": 80},
+                "script": {"type": "string", "minLength": 4, "maxLength": 340},
+                "visual_query": {"type": "string", "maxLength": 120},
+                "claims": {"type": "array", "maxItems": 3, "items": {
+                    "type": "object", "required": ["claim"],
+                    "additionalProperties": False,
+                    "properties": {"claim": {"type": "string", "minLength": 1, "maxLength": 350},
+                                   "url": {"type": ["string", "null"], "maxLength": 1000},
+                                   "excerpt": {"type": ["string", "null"], "maxLength": 320}},
+                }},
+            },
+        },
+    }},
+}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -22,13 +49,16 @@ def request_json(url, *, payload=None, headers=None, timeout=30):
         body = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
     request = Request(url, body, headers)
-    with build_opener(NoRedirect()).open(request, timeout=timeout) as response:
+    handlers = [NoRedirect()]
+    if urlsplit(url).hostname in {"127.0.0.1", "localhost", "::1"}:
+        handlers.append(ProxyHandler({}))
+    with build_opener(*handlers).open(request, timeout=timeout) as response:
         return json.loads(response.read(4_000_000))
 
 
-def generate(store, job, prompt):
-    provider = store.config.provider
-    model = os.environ.get("AGENCY_MODEL", "")
+def generate(store, job, prompt, *, provider=None, model=None):
+    provider = provider or store.config.provider
+    model = model or os.environ.get("AGENCY_MODEL", "qwen2.5:1.5b" if provider == "ollama" else "")
     if not re.fullmatch(r"[\w.:-]{1,100}", model) or "cloud" in model.casefold():
         raise RuleError("Configure AGENCY_MODEL with a supported model name")
     if provider == "ollama":
@@ -36,8 +66,8 @@ def generate(store, job, prompt):
             checkpoint(db, job)
         try:
             result = request_json("http://127.0.0.1:11434/api/generate", payload={
-                "model": model, "prompt": prompt, "stream": False, "format": "json",
-                "options": {"num_predict": 1000, "temperature": 0.4},
+                "model": model, "prompt": prompt, "stream": False, "format": SCRIPT_SCHEMA,
+                "options": {"num_ctx": 8192, "num_predict": 2300, "temperature": 0.3},
             }, timeout=85)
             parsed = json.loads(result["response"])
             encode(parsed)

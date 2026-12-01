@@ -24,6 +24,10 @@ Aynı klasörde ikinci bir PowerShell aç ve arka plan işçisini başlat.
 
 ## Bir kısa video üret
 
+İlk açılışta **Kurulum** bölümündeki önerileri düzenle, marka ve hedef kitleyi onaya gönder ve üretim tercihlerini kaydet. Daha sonra **Konu listesi** bölümüne elle konu ekle veya JSON, CSV ve TXT dosyası içe aktar. Önceliği en yüksek hazır konu bir sonraki projeye atanır. Varsayılan Ollama modelini hazırlamak için `ollama pull qwen2.5:1.5b` çalıştır. Yerel model servisi normal üretimde çalışıyor olmalı.
+
+Ollama ve model seçimini **Sistem ayarları** bölümünden kaydedebilirsin. Bu seçim yeni projelere uygulanır. Claude seçimi tek başına ücretli isteğe izin vermez. Ortam izni, API anahtarı ve onaylı bütçe de gerekir. [Ollama](https://ollama.com/library/qwen2.5:1.5b)
+
 1. **Rakipler** bölümünde hesapları onaya sun. İzinli gözlemleri UTF-8 CSV ile içe aktar veya tek tek gir. Bulunmayan metrikleri boş bırak. **Araştırma** bölümünde hedef kitle önerisi oluştur ve onayla.
 2. **Marka kimliği** bölümünde editoryal kuralları ve İngilizce anlatıcıyı belirleyip onayla. Windows’ta `Microsoft Zira Desktop` gibi kurulu bir ses seçebilir veya `en-us` ile kurulu bir ABD İngilizcesi sesi kullanabilirsin.
 3. **İçerik stratejisi** bölümünde haftalık planı oluşturup onayla. **İçerik takvimi** bölümünden bugünün videosunu kuyruğa al.
@@ -38,15 +42,28 @@ Aynı klasörde ikinci bir PowerShell aç ve arka plan işçisini başlat.
 ```
 
 
-### Neural English narration (Kokoro)
+### Yerel İngilizce seslendirme
 
-Optional local service: [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI). Start its CPU or GPU image using an audited release tag and bind only to loopback (replace TAG with the selected release):
+**Marka kimliği** bölümünde İngilizce ses ve konuşma hızını seç. **Sesi dinle** örnek WAV oynatır. **Marka ön ayarını kaydet** seçimleri daha sonra düzenlenebilen bir taslak olarak tutar. Yeni ses ve hız, marka ile strateji onaylandıktan sonra yeni projelerde uygulanır.
+
+Yerel Kokoro için denetlenmiş CPU veya GPU imajına ait sürüm etiketini `TAG` yerine yaz. [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI)
 
 ```powershell
 docker run --rm -p 127.0.0.1:8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:TAG
 ```
 
-In Brand identity, set the English narrator to `kokoro:am_adam`, `kokoro:am_michael` or `kokoro:bm_george` and approve the new brand and strategy. Generate a new project. The worker requests WAV audio from the local speech endpoint; it does not silently fall back to SAPI. Existing projects retain their approved brand version. No remote speech API is required. Live synthesis must be verified on the production computer.
+Kokoro için `kokoro:am_adam`, `kokoro:am_michael`, `kokoro:af_heart` veya `kokoro:bm_george` seç. Desteklenen yerel serviste kelime zaman damgaları altyazıya aktarılır. Düzenlenmiş altyazı sesle kelime kelime eşleşmezse altyazı süreleri ses uzunluğuna göre dağıtılır.
+
+Chatterbox için Python bağımlılıklarını ana uygulamadan ayrı bir ortamda kur ve resmî Turbo ağırlıklarını yerel klasöre indir. `AGENCY_CHATTERBOX_PYTHON` ile o ortamın Python yolunu, `AGENCY_CHATTERBOX_WEIGHTS` ile ağırlık klasörünü ve isteğe bağlı `AGENCY_CHATTERBOX_DEVICE` ile `cpu` veya `cuda` ayarla. Ardından `chatterbox:default` sesini seç. [Chatterbox](https://github.com/resemble-ai/chatterbox) · [Turbo ağırlıkları](https://huggingface.co/ResembleAI/chatterbox-turbo)
+
+```powershell
+python -m venv ../video-gen-references/.chatterbox-env
+& ../video-gen-references/.chatterbox-env/Scripts/python.exe -m pip install chatterbox-tts==0.1.7
+$env:AGENCY_CHATTERBOX_PYTHON = (Resolve-Path ../video-gen-references/.chatterbox-env/Scripts/python.exe).Path
+$env:AGENCY_CHATTERBOX_WEIGHTS = (Resolve-Path ../video-gen-references/chatterbox-turbo-weights).Path
+```
+
+CUDA seçimi CUDA destekli PyTorch kurulumu gerektirir. Ağırlıkları indirdikten sonra seslendirme çevrimdışı çalışır.
 
 ## Yapılandırma
 
@@ -56,11 +73,15 @@ Ayarları uygulamayı çalıştıran terminallerin ortam değişkenlerine ekle. 
 $env:AGENCY_DATA = 'C:\yol\ajans-verileri'
 $env:AGENCY_TIMEZONE = 'Europe/Istanbul'
 $env:AGENCY_ENCODER = 'auto'
-$env:AGENCY_PROVIDER = 'local'
+$env:AGENCY_PROVIDER = 'ollama'
+$env:AGENCY_MODEL = 'qwen2.5:1.5b'
 ```
 
 - `AGENCY_ENCODER=cpu` libx264 kullanır. `nvenc` NVIDIA donanım kodlayıcısını zorunlu kılar. `auto` önce NVENC’i dener, gerekirse libx264’e geçer. Kendi FFmpeg dosyanı kullanmak için `IMAGEIO_FFMPEG_EXE` ayarla.
 - Ollama için yerel hizmeti çalıştır, `AGENCY_PROVIDER=ollama` ve `AGENCY_MODEL` değişkenlerini ayarla. Bağlantı adresi `127.0.0.1:11434`.
+- **Rakipler** bölümüne izinli transkript, kare ve kaynak bilgisi ekleyebilirsin. Öğe bazında resmî YouTube Shorts üstverisi toplamak için `AGENCY_YOUTUBE_RESEARCH_KEY` ayarla. Görsel analizi için isteğe bağlı olarak `AGENCY_VISION_MODEL` ile kurulmuş bir yerel Ollama görsel modeli seç. **Araştırma** aramasındaki ilgili kaynaklar senaryo üretiminde kullanılır ve iddialar editör incelemesine gider.
+- **Sistem ayarları** bölümünde Saha Notları, Hızlı anlatım veya Stok görüntülü anlatımı seç. Hızlı anlatım kısa altyazılar ve sahne geçişleri kullanır. Stok ön ayarı için mevcut bir `AGENCY_PEXELS_KEY` ayarla. Görselleri ve WAV arka plan müziğini kaynak ve lisansla **Revizyon talepleri** bölümünden yükle. Seçtiğin müzik ve ön ayar yeni projelere uygulanır. [Pexels API](https://www.pexels.com/api/) · [Pexels lisansı](https://www.pexels.com/license/)
+- Postiz taslağı için `AGENCY_POSTIZ_ALLOW_DRAFT=yes`, `AGENCY_POSTIZ_KEY` ve ilgili `AGENCY_POSTIZ_YOUTUBE_ID`, `AGENCY_POSTIZ_INSTAGRAM_ID` veya `AGENCY_POSTIZ_TIKTOK_ID` değişkenlerini ayarla. Kendi sunucun için `AGENCY_POSTIZ_API` ile `/public/v1` API taban adresini belirt. **Yayın** bölümünde güncel onaylı video için aktarımı açıkça onayla. Uygulama Postiz’e yalnızca taslak gönderir. Kurgu değişirse Postiz’deki eski taslağı kaldır. [Postiz API](https://docs.postiz.com/public-api/introduction)
 - Claude için `AGENCY_PROVIDER=claude`, `AGENCY_MODEL`, `ANTHROPIC_API_KEY`, `AGENCY_CLAUDE_INPUT_USD_PER_MTOK` ve `AGENCY_CLAUDE_OUTPUT_USD_PER_MTOK` değişkenlerini ayarla. Hesabının ve modelinin güncel fiyatlarını gir. **Bütçe** bölümünde limitleri onayla ve ücretli üretime izin vermek için `AGENCY_ALLOW_PAID=yes` ayarla. İşçi tahmini üst sınırı ayırır, yanıt gelince kullanımı ve maliyeti kaydeder. Belirsiz ücretleri **Bütçe** bölümünden doğrula. [Claude fiyatlandırması](https://platform.claude.com/docs/en/about-claude/pricing)
 - Günlük metrikleri **Sistem ayarları** bölümünde etkinleştir. İşçi ortamında YouTube Data API ve Analytics kapsamları için `AGENCY_YOUTUBE_READ_TOKEN`, Instagram için `AGENCY_INSTAGRAM_READ_TOKEN` ve `AGENCY_META_GRAPH_VERSION`, TikTok Display için `AGENCY_TIKTOK_READ_TOKEN` kullan. Eksik metrikler boş kalır. OAuth erişim belirteçlerinin alınması ve yenilenmesi platformların kendi akışlarından yapılır. [YouTube Analytics](https://developers.google.com/youtube/analytics/reference/reports/query) · [Instagram istatistikleri](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/insights) · [TikTok Display API](https://developers.tiktok.com/docs/en/display-api-overview)
 - Planlı **özel YouTube yüklemesi** için iki işlemde de `AGENCY_ALLOW_YOUTUBE_UPLOAD=yes` ve yükleme kapsamına sahip `AGENCY_YOUTUBE_UPLOAD_TOKEN` ayarla. **Yayın** bölümünde ilgili sürüm için izin ver. Belirtecin planlanan yükleme saatinde geçerli olması gerekir. Hedef kitle ayarını ve herkese açık yayını YouTube Studio’dan kontrol et. Diğer platformlar ZIP paketiyle ilerler. [YouTube yükleme kılavuzu](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol)
@@ -80,7 +101,7 @@ Deneyler konu, biçim ve yerel seslendirmeyi sabit tutarak açılış başlığ�
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-[Doğrulama sonuçları](docs/validation.md) · [Yol haritası](docs/roadmap.md) · [Teknik kararlar](docs/decisions.md) · [On iki depo incelemesi](docs/repository-review.md)
+[Doğrulama sonuçları](docs/validation.md) · [Yol haritası](docs/roadmap.md) · [Teknik kararlar](docs/decisions.md) · [On iki depo incelemesi](docs/repository-review.md) · [Entegrasyon kaynakları ve lisanslar](docs/studio-integrations.md)
 
 ## Kalan işler
 

@@ -88,10 +88,11 @@ def schedule(db, config, version_id, platform, *, live=False, now=None):
     package = {
         "platform": channels.PLATFORMS[platform], "version": version_id, "revision": data["revision"],
         "video_sha256": data["sha256"], "captions_sha256": data["captions_sha256"],
-        "metadata": channels.metadata(platform, data["title"], data["synthetic"]),
+        "metadata": channels.metadata(platform, data["title"], data["synthetic"], data["sources"]),
         "scheduled_at": datetime.fromtimestamp(scheduled, ZoneInfo(config.timezone)).isoformat(),
         "sources": data["sources"], "topic": item["topic"], "format": strategy["format"],
-        "hook": current["scenes"][0]["title"], "mode": mode,
+        "hook": current["scenes"][0]["title"], "mode": mode, "music": data.get("music"),
+        "production_preset": data.get("production_preset"),
     }
     inserted = db.execute(
         """INSERT INTO publications(project,version_id,platform,status,scheduled,mode,package)
@@ -128,6 +129,11 @@ def schedule_on_approval(db, config, row):
 
 
 def invalidate_publication(db, project_id):
+    postiz = db.execute("""UPDATE postiz_drafts SET status='stale' WHERE publication IN
+                           (SELECT id FROM publications WHERE project=?) RETURNING job_id""", (project_id,)).fetchall()
+    for row in postiz:
+        db.execute("""UPDATE jobs SET status='cancelled',token=NULL,lease_until=NULL,error='Video cut changed'
+                      WHERE id=? AND status IN ('queued','paused','running','failed')""", (row["job_id"],))
     jobs = db.execute("""UPDATE publications SET status='stale' WHERE project=? AND status IN
                          ('scheduled','simulated') RETURNING job_id""", (project_id,)).fetchall()
     for row in jobs:

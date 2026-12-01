@@ -23,18 +23,24 @@ def external_identifier(platform, value):
     return value
 
 
-def metadata(platform, title, synthetic):
+def metadata(platform, title, synthetic, sources=()):
     disclosure = "AI-generated narration and production assistance." if synthetic else ""
+    credits = []
+    for scene in sources:
+        visual = scene.get("visual", {})
+        if visual.get("provider") == "Pexels":
+            credits.append(f'{visual["creator"]} on Pexels · {visual["source"]}')
+    description = "\n\n".join(filter(None, (title, disclosure, "\n".join(dict.fromkeys(credits)))))
     if platform == "youtube":
-        return {"snippet": {"title": title[:100], "description": f"{title}\n\n{disclosure}\n#Shorts".strip(),
+        return {"snippet": {"title": title[:100], "description": f"{description}\n#Shorts",
                             "categoryId": "27", "defaultLanguage": "en"},
                 "status": {"privacyStatus": "private", "containsSyntheticMedia": synthetic},
                 "operator_fields": ["Review audience designation in YouTube Studio before public release."]}
     if platform == "instagram":
-        return {"media_type": "REELS", "caption": f"{title}\n\n{disclosure}".strip(),
+        return {"media_type": "REELS", "caption": description,
                 "operator_fields": ["Apply Meta's AI label in the composer when required."]}
     if platform == "tiktok":
-        return {"post_info": {"title": f"{title}\n\n{disclosure}".strip(), "is_aigc": synthetic},
+        return {"post_info": {"title": description, "is_aigc": synthetic},
                 "operator_fields": ["Select privacy, interaction settings, and AI disclosure in TikTok's composer."]}
     raise RuleError("Choose a supported platform")
 

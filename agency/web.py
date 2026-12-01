@@ -1,9 +1,13 @@
 from datetime import datetime
 import os
+import re
+from io import BytesIO
+from pathlib import Path
 from secrets import compare_digest, token_urlsafe
+from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
-from flask import (Flask, abort, flash, redirect, render_template, request, send_file,
+from flask import (Flask, abort, flash, make_response, redirect, render_template, request, send_file,
                    session, url_for)
 
 from . import editorial as ed
@@ -14,12 +18,16 @@ from .channels import PLATFORMS
 from .db import RuleError, decode, set_setting, setting, event
 from .jobs import control
 from .locale_tr import display, label, message
+from .research import add_evidence, analyze_image, retrieve, youtube_reference
+from .speech import VOICES, chatterbox_ready
+from . import studio
 from .research_import import import_observations
 
 
 NAV = (
-    ("Stüdyo", (("dashboard", "Genel bakış"), ("research", "Araştırma"), ("competitors", "Rakipler"),
-                ("brand", "Marka kimliği"), ("strategy", "İçerik stratejisi"), ("calendar", "İçerik takvimi"))),
+    ("Stüdyo", (("dashboard", "Genel bakış"), ("setup", "Kurulum"), ("research", "Araştırma"), ("competitors", "Rakipler"),
+                ("brand", "Marka kimliği"), ("strategy", "İçerik stratejisi"),
+                ("topics", "Konu listesi"), ("calendar", "İçerik takvimi"))),
     ("Üretim", (("production", "Üretim kuyruğu"), ("approvals", "Video ve onaylar"),
                     ("revisions", "Revizyon talepleri"), ("publication", "Yayın"), ("comments", "Yorum onayı"))),
     ("Operasyonlar", (("performance", "Performans raporları"), ("experiments", "Deneyler"),
@@ -79,6 +87,14 @@ def create_app(store):
             abort(404)
         with store.connection() as db:
             data = context(db, store, page)
+            if page in {"setup", "brand"}:
+                requested = request.args.get("preset", type=int)
+                chosen = next((row for row in data["brand_presets"] if row["id"] == requested), None)
+                if chosen:
+                    data.update(brand_fields=chosen["data"], selected_preset=chosen)
+            if page == "research":
+                query = request.args.get("query", "")[:100]
+                data.update(evidence_query=query, evidence_results=retrieve(db, query))
         return render_template("studio.html", nav=NAV, page=page, title=TITLES[page], **data)
 
     @app.get("/video/<int:version_id>/<kind>")
@@ -103,7 +119,15 @@ def create_app(store):
         if page not in TITLES:
             abort(400)
         try:
-            if action == "asset":
+            if action == "voice_preview":
+                from .render import narrate
+                voice = ed.clean(request.form.get("voice"), "Anlatıcı", 130)
+                speed = studio.speech_rate(request.form.get("speed", "1"))
+                with TemporaryDirectory(prefix="agency-preview-") as temp:
+                    wav = Path(temp) / "preview.wav"
+                    narrate("Here is how this voice sounds when it explains a simple idea.", voice, wav, speed)
+                    return send_file(BytesIO(wav.read_bytes()), mimetype="audio/wav", max_age=0)
+            elif action == "asset":
                 upload = request.files.get("file")
                 if upload is None:
                     raise RuleError("Bir medya dosyası seç")
@@ -118,6 +142,34 @@ def create_app(store):
                     count = import_observations(db, competitor, upload.read(250_001))
                 flash(f"{count} gözlem içe aktarıldı.", "success")
                 return redirect(url_for("index", page=page), code=303)
+            elif action == "topic_import":
+                upload = request.files.get("file")
+                if not upload:
+                    raise RuleError("Bir konu dosyası seç.")
+                with store.tx() as db:
+                    imported = studio.import_topics(db, upload.read(512_001), upload.filename or "")
+                flash(f"{imported} konu içe aktarıldı.", "success")
+                return redirect(url_for("index", page=page), code=303)
+            elif action in {"evidence", "youtube_reference"}:
+                form = request.form
+                competitor = ed.integer(form.get("competitor"), "Rakip", 1)
+                if action == "youtube_reference":
+                    with store.connection() as db:
+                        account = ed.by_id(db, competitor)
+                        data = context(db, store, "competitors")
+                    values = youtube_reference(account, form.get("url"))
+                    response = make_response(render_template("studio.html", nav=NAV, page="competitors",
+                                             title=TITLES["competitors"], youtube_result=values, **data))
+                    response.headers["Cache-Control"] = "no-store"
+                    return response
+                else:
+                    frame = request.files.get("frame")
+                    values = dict(url=form.get("url"), attribution=form.get("attribution"),
+                                  rights=form.get("rights"), notes=form.get("notes", ""),
+                                  transcript=form.get("transcript", ""),
+                                  visual=analyze_image(frame.read(4_000_001)) if frame else "")
+                with store.tx() as db:
+                    add_evidence(db, competitor, **values)
             else:
                 with store.tx() as db:
                     handle(db, store, action, request.form)
@@ -166,6 +218,23 @@ def context(db, store, page):
     if page in {"research", "competitors"}:
         result["research"] = ed.research(db)
         result["competitors"] = [r for r in proposals if r["kind"] == "competitor" and r["status"] in {"pending", "approved"}]
+    if page in {"setup", "brand", "settings"}:
+        result["voices"] = VOICES
+        result["brand_presets"] = [{**r, "data": decode(r["data"])} for r in rows(
+            db, "SELECT * FROM brand_presets ORDER BY name")]
+        result["brand_fields"] = {**studio.BRAND_DEFAULTS, **(active["brand"]["data"] if active["brand"] else {})}
+        if active["niche"]:
+            result["brand_fields"]["interest"] = active["niche"]["data"]["niche"]
+        result["selected_preset"] = None
+        result["production_presets"] = studio.PRESETS
+        result["selected_production_preset"] = setting(db, "production_preset", "field_notes")
+        result["music"] = rows(db, "SELECT id,source FROM assets WHERE kind='music' ORDER BY id DESC")
+        result["selected_music"] = setting(db, "music_id")
+        result["use_backlog"] = setting(db, "use_backlog", True)
+        result["preferred_text_provider"] = setting(db, "preferred_text_provider")
+        result["preferred_text_model"] = setting(db, "preferred_text_model") or ""
+    if page == "topics":
+        result["backlog"] = rows(db, "SELECT * FROM topic_backlog ORDER BY status='selected',priority DESC,id LIMIT 500")
     if page in {"production", "revisions"}:
         result["cuts"] = {item["id"]: prod.cut(db, item["id"]) for item in projects if item["revision"]}
         result["assets"] = rows(db, "SELECT id,kind,source,license FROM assets ORDER BY id DESC")
@@ -184,6 +253,8 @@ def context(db, store, page):
         result["approved_videos"] = [r for r in proposals if r["kind"] == "video" and r["status"] == "approved"]
         result["youtube_live"] = (os.environ.get("AGENCY_ALLOW_YOUTUBE_UPLOAD") == "yes" and
                                   bool(os.environ.get("AGENCY_YOUTUBE_UPLOAD_TOKEN")))
+        result["postiz_available"] = os.environ.get("AGENCY_POSTIZ_ALLOW_DRAFT") == "yes"
+        result["postiz_drafts"] = {row["publication"]: row for row in rows(db, "SELECT * FROM postiz_drafts")}
     if page == "performance":
         result["snapshots"] = dist.latest_metrics(db)
         result["metrics"] = dist.METRICS
@@ -196,6 +267,13 @@ def context(db, store, page):
                                 ("daily_production", "collect_metrics", "weekly_reports")}
         result["auto_platforms"] = setting(db, "auto_platforms", [])
         result["platforms"] = PLATFORMS
+        result["local_provider_settings"] = {
+            "Ollama modeli": os.environ.get("AGENCY_MODEL", "qwen2.5:1.5b"),
+            "Görsel analiz modeli": os.environ.get("AGENCY_VISION_MODEL") or "Temel yerel görsel analizi",
+            "Kokoro adresi": "http://127.0.0.1:8880",
+            "Chatterbox dosyaları hazır": chatterbox_ready(),
+            "Chatterbox aygıtı": os.environ.get("AGENCY_CHATTERBOX_DEVICE", "cpu"),
+        }
     return result
 
 
@@ -219,14 +297,54 @@ def handle(db, store, action, form):
                               get("views"), get("engagement"))
     elif action == "niche":
         ed.niche_recommendation(db, get("interest"))
-    elif action == "brand":
-        ed.brand_proposal(db, get("name"), get("tone"), get("voice"), get("rules"), get("accent"))
+    elif action in {"brand", "setup"}:
+        fields = {name: get(name) or default for name, default in studio.BRAND_DEFAULTS.items()}
+        if get("save_as_preset"):
+            preset_id = ed.integer(get("preset_id"), "Ön ayar", 1, optional=True)
+            # Validate exactly as a real brand would, without producing an approval row.
+            fields["speed"] = studio.speech_rate(fields["speed"])
+            for key in studio.BRAND_DEFAULTS.keys() - {"speed"}:
+                fields[key] = ed.clean(fields[key], key, 1400 if key == "rules" else 130)
+            studio.save_preset(db, get("preset_name"), fields, preset_id=preset_id)
+        else:
+            ed.brand_proposal(db, fields["name"], fields["tone"], fields["voice"],
+                              fields["rules"], fields["accent"], fields["speed"])
+            if action == "setup":
+                ed.niche_recommendation(db, fields["interest"])
+    elif action == "topic":
+        studio.upsert_topic(db, get("topic"), get("brief"), get("priority") or 0,
+                            ed.integer(get("topic_id"), "Konu", 1, optional=True))
+    elif action == "topic_status":
+        studio.topic_status(db, id_field("topic_id"), get("status"))
+    elif action == "production_options":
+        preset = get("preset")
+        if preset not in studio.PRESETS:
+            raise RuleError("Geçerli bir üretim ön ayarı seç.")
+        music_id = ed.integer(get("music_id"), "Müzik", 1, optional=True)
+        if music_id is not None:
+            prod.get_asset(db, music_id, "music")
+        provider, model = get("text_provider"), get("text_model").strip()
+        if provider not in {"", "ollama", "claude"} or (model and
+                (not re.fullmatch(r"[\w.:-]{1,100}", model) or "cloud" in model.casefold())):
+            raise RuleError("Desteklenen bir sağlayıcı ve model adı gir.")
+        set_setting(db, "production_preset", preset)
+        set_setting(db, "music_id", music_id)
+        set_setting(db, "use_backlog", get("use_backlog") == "yes")
+        set_setting(db, "preferred_text_provider", provider or None)
+        set_setting(db, "preferred_text_model", model or None)
+    elif action == "postiz_draft":
+        if get("authorized") != "yes":
+            raise RuleError("Postiz’e medya ve taslak aktarmaya açıkça izin ver.")
+        from .postiz import queue_draft
+        queue_draft(db, store.config, id_field("publication_id"))
     elif action == "strategy":
         ed.strategy_recommendation(db)
     elif action == "start":
         prod.start_project(db, store.config)
     elif action == "revise":
         values = {key: get(key) for key in ("title", "script", "caption", "visual_id", "audio_id")}
+        if "visual_query" in form:
+            values["visual_query"] = get("visual_query")
         if get("claim"):
             values["claims"] = [{"claim": get("claim"), "url": get("url"), "excerpt": get("excerpt")}]
         elif get("clear_claims"):

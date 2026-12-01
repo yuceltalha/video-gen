@@ -20,6 +20,7 @@
 {% if page == 'dashboard' %}
 <div class="heading"><div><h1>Stüdyoya genel bakış</h1><p>Kısa videoları araştır, üret ve incele.</p></div>
 <a class="button" href="{{ url_for('index',page='calendar') }}">İçerik takvimi</a></div>
+{% if not active.strategy %}<p class="panel padded"><a href="{{ url_for('index',page='setup') }}">Kurulum sihirbazını aç</a></p>{% endif %}
 <div class="metrics">
 {% for label,value,note in [('Video projeleri',counts.projects,'Tüm stratejiler'),('Bekleyen onaylar',counts.pending,'Editör kararı bekleyenler'),('Aktif işler',counts.queue,'Kuyrukta, çalışıyor veya duraklatılmış'),('Kayıtlı harcama','$%.2f'|format(counts.cost/1000000),'Tüm iş akışlarının USD toplamı')] %}
 <section class="metric"><div>{{ label }}</div><strong>{{ value }}</strong><small>{{ note }}</small></section>
@@ -43,6 +44,7 @@
 <div class="columns"><section class="panel padded"><h2>Araştırma özeti</h2><p>{{ research.observations }} kayıtlı gözlem</p><p>{{ research.opportunity|display }}</p>{{ ui.data_lines({'comparisons':research.comparisons, 'sources':research.sources}) }}</section>
 <section class="panel padded"><h2>Hedef kitle önerisi</h2>{{ ui.begin('niche',page) }}{{ ui.field('Başlangıç nişi','interest',placeholder='Desk lighting') }}<button>Öneri oluştur</button></form></section></div>
 {% for item in proposals if item.kind == 'niche' %}{{ ui.review(item,page) }}{% endfor %}
+{% include 'evidence.html' %}
 {% elif page == 'competitors' %}
 <div class="columns">
 <section class="panel padded"><h2>Hesap ekle</h2>{{ ui.begin('competitor',page) }}
@@ -58,10 +60,13 @@
 <div class="form-grid"><label>Onaylı hesap<select name="competitor" required><option value="">Hesap seç</option>
 {% for item in competitors if item.status == 'approved' %}<option value="{{ item.id }}">{{ item.scope }}</option>{% endfor %}</select></label>
 {{ ui.field('Gözlem CSV dosyası','file',type='file') }}</div><button>Gözlemleri içe aktar</button></form></section>
+{% include 'evidence.html' %}
+{% elif page == 'setup' %}
+{% include 'setup.html' %}
+{% elif page == 'topics' %}
+{% include 'topics.html' %}
 {% elif page == 'brand' %}
-<section class="panel padded narrow"><h2>Marka kimliği öner</h2>
-{{ ui.begin('brand',page) }}<div class="form-grid">{{ ui.field('Marka adı','name') }}{{ ui.field('Editoryal ton','tone') }}{{ ui.field('İngilizce anlatıcı','voice','en-us') }}{{ ui.field('Vurgu rengi','accent','#6ee7bb',type='color') }}</div>
-{{ ui.area('Editoryal kurallar','rules') }}<button>Onaya gönder</button></form></section>
+{% include 'setup.html' %}
 {% for item in proposals if item.kind == 'brand' %}{{ ui.review(item,page) }}{% endfor %}
 {% elif page == 'strategy' %}
 <section class="panel padded"><h2>Bu haftanın stratejisini oluştur</h2><p>Onaylı marka, hedef kitle ve rakip gözlemlerini kullanır.</p>
@@ -86,13 +91,14 @@
 {% for item in decisions %}<div class="row"><div><strong>{{ item.kind|label }} · v{{ item.number }} · {{ item.action|label }}</strong><small>{{ item.actor }} · {{ item.created|stamp }}</small><small>{{ item.reason }}{% if item.rating %} · {{ item.rating }}/5{% endif %}</small></div></div>{% else %}<div class="empty">Henüz karar kaydı yok.</div>{% endfor %}</section>
 {% elif page == 'revisions' %}
 <section class="panel padded"><h2>Lisanslı medya içe aktar</h2>
-{{ ui.begin('asset',page,'multipart/form-data') }}<div class="form-grid"><label>Medya türü<select name="kind"><option value="visual">Görsel (JPG veya PNG)</option><option value="audio">Seslendirme (WAV)</option></select></label>
+{{ ui.begin('asset',page,'multipart/form-data') }}<div class="form-grid"><label>Medya türü<select name="kind"><option value="visual">Görsel (JPG, PNG veya MP4)</option><option value="audio">Seslendirme (WAV)</option><option value="music">Arka plan müziği (WAV)</option></select></label>
 {{ ui.field('Dosya','file',type='file') }}{{ ui.field('Kaynak','source') }}{{ ui.field('Lisans veya izin','license') }}</div><button>Medya içe aktar</button></form></section>
 {% for item in projects if item.id in cuts %}
 <section class="panel padded" id="revise-{{ item.id }}"><h2>{{ item.topic }}</h2><p>Kurgu {{ item.revision }}</p>
 {% for scene in cuts[item.id].scenes %}<details class="review"><summary>{{ loop.index }}. {{ scene.title }}</summary><div class="review-body">
 {{ ui.begin('revise',page) }}<input type="hidden" name="project" value="{{ item.id }}"><input type="hidden" name="revision" value="{{ item.revision }}"><input type="hidden" name="index" value="{{ loop.index }}">
 {{ ui.field('Sahne başlığı','title',scene.title) }}{{ ui.area('İngilizce seslendirme','script',scene.script) }}{{ ui.area('Altyazılar','caption',scene.caption) }}
+{{ ui.field('İngilizce stok görsel arama terimi','visual_query',scene.visual_query|default(''),optional=true) }}
 <div class="form-grid">{% for kind in ['visual','audio'] %}<label>{{ kind|label }} dosyası<select name="{{ kind }}_id"><option value="">Stüdyoda üretilen</option>{% for asset in assets if asset.kind == kind %}<option value="{{ asset.id }}" {% if scene[kind ~ '_id'] == asset.id %}selected{% endif %}>{{ asset.source }}</option>{% endfor %}</select></label>{% endfor %}</div>
 {% if scene.claims %}{{ ui.data_lines({'existing claims':scene.claims}) }}{% endif %}
 <details><summary>İddiaların dayanağı</summary>{{ ui.field('Yeni iddia','claim',optional=true) }}{{ ui.field('Kaynak adresi','url',type='url',optional=true) }}{{ ui.area('Kaynaktan birebir alıntı','excerpt',optional=true) }}<label class="check"><input type="checkbox" name="clear_claims"> Mevcut iddiaları temizle</label></details>
@@ -117,6 +123,8 @@
 <section class="panel"><div class="panel-head"><h2>Olay kaydı</h2></div>
 {% for item in events %}<div class="row"><div><strong>{{ item.name }}</strong><small>{{ item.at|stamp }} · {{ item.detail }}</small></div></div>{% else %}<div class="empty">Olay kaydı yok.</div>{% endfor %}</section>
 {% elif page == 'settings' %}
+{% include 'setup.html' %}
+<section class="panel padded"><h2>Yerel sağlayıcılar</h2>{{ ui.data_lines(local_provider_settings) }}</section>
 <section class="panel padded"><h2>Çalışma ortamı</h2>{{ ui.data_lines({'timezone':config.timezone,'text provider':config.provider,'encoder':config.encoder,'paid inference':config.paid_enabled,'publishing':'Deneme modu'}) }}</section>
 <section class="panel padded"><h2>Otomasyon</h2>{{ ui.begin('automation',page) }}
 {% for key, label in [('daily_production','Onaylı stratejiden günlük video kuyruğa al'),('collect_metrics','Bağlı API’lerden günlük metrikleri topla'),('weekly_reports','Önceki haftanın raporunu kuyruğa al')] %}

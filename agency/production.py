@@ -11,6 +11,7 @@ from .db import RuleError, decode, encode, event
 from .editorial import by_id, clean, integer, invalidate, propose, require_approved, source_url
 from .jobs import checkpoint, enqueue
 from .optimization import active_experiment, apply_local_feedback, assign, assigned_hook, feedback
+from .studio import freeze_options, options, select_topic
 
 
 def project(db, project_id):
@@ -35,7 +36,8 @@ def start_project(db, config, *, now=None):
     day = now or datetime.now(ZoneInfo(config.timezone)).date()
     topics = strategy["data"]["topics"]
     experiment = active_experiment(db, strategy)
-    topic = topics[0] if experiment else topics[day.weekday() % len(topics)]
+    selected = None if experiment else select_topic(db)
+    topic = selected["topic"] if selected else (topics[0] if experiment else topics[day.weekday() % len(topics)])
     row = db.execute(
         """INSERT INTO projects(strategy_id,brand_id,topic,day) VALUES(?,?,?,?)
            ON CONFLICT(strategy_id,day) DO NOTHING RETURNING id""",
@@ -44,8 +46,10 @@ def start_project(db, config, *, now=None):
     if row is None:
         row = db.execute("SELECT id FROM projects WHERE strategy_id=? AND day=?",
                          (strategy["id"], day.isoformat())).fetchone()
-    elif experiment:
-        assign(db, experiment, row["id"])
+    else:
+        freeze_options(db, row["id"], selected)
+        if experiment:
+            assign(db, experiment, row["id"])
     project_id = row["id"]
     enqueue(db, "script", f"script:{project_id}", {"project": project_id})
     return project_id
@@ -88,6 +92,7 @@ def normalize_scene(raw):
     caption = clean(raw.get("caption") or script, "Caption", 350)
     return {"title": clean(raw.get("title"), "Scene title", 80), "script": script, "caption": caption,
             "claims": claims,
+            "visual_query": clean(raw["visual_query"], "Görsel arama terimi", 120) if raw.get("visual_query") else "",
             "visual_id": integer(raw.get("visual_id"), "Visual asset", 1, optional=True),
             "audio_id": integer(raw.get("audio_id"), "Audio asset", 1, optional=True)}
 
@@ -121,7 +126,7 @@ def save_cut(db, project_id, scenes, note, origin, expected_revision):
     if not isinstance(scenes, list) or not 2 <= len(scenes) <= 5:
         raise RuleError("A short requires two to five scenes")
     scenes = [normalize_scene(scene) for scene in scenes]
-    if expected_revision and scenes == cut(db, project_id, expected_revision)["scenes"]:
+    if expected_revision and scenes == [normalize_scene(scene) for scene in cut(db, project_id, expected_revision)["scenes"]]:
         raise RuleError("Change at least one scene field before saving a new cut")
     phrases = [re.sub(r"\W+", " ", scene["script"].casefold()).strip() for scene in scenes]
     if len(set(phrases)) != len(phrases):
@@ -134,6 +139,10 @@ def save_cut(db, project_id, scenes, note, origin, expected_revision):
     scope = str(project_id)
     if db.execute("SELECT 1 FROM publications WHERE project=? AND status='uncertain'", (project_id,)).fetchone():
         raise RuleError("Reconcile the in-flight upload before changing this cut")
+    if db.execute("""SELECT 1 FROM postiz_drafts d JOIN publications p ON p.id=d.publication
+                     JOIN jobs j ON j.id=d.job_id WHERE p.project=? AND d.status IN ('uploading','creating')
+                     AND j.status='running' AND j.lease_until>?""", (project_id, time.time())).fetchone():
+        raise RuleError("Kurguyu değiştirmeden önce Postiz aktarımının tamamlanmasını bekle.")
     from .distribution import invalidate_publication
     invalidate_publication(db, project_id)
     invalidate(db, "video", scope)
@@ -154,6 +163,14 @@ def revise_scene(db, project_id, expected_revision, index, values, note):
     return save_cut(db, project_id, scenes, note, "edit", expected_revision)
 
 
+def experiment_baseline(db, project_id):
+    row = db.execute("""SELECT c.scenes FROM assignments a
+                        JOIN assignments b ON b.experiment=a.experiment AND b.project!=a.project
+                        JOIN cuts c ON c.project=b.project AND c.revision=1
+                        WHERE a.project=? ORDER BY b.position LIMIT 1""", (project_id,)).fetchone()
+    return decode(row["scenes"]) if row else None
+
+
 def script_job(store, job):
     project_id = job.payload["project"]
     with store.connection() as db:
@@ -164,25 +181,50 @@ def script_job(store, job):
             raise RuleError("The brand or strategy has been superseded. Start from the current strategy.")
         memory = feedback(db)
         hook = assigned_hook(db, project_id)
-    provider = "local" if hook else store.config.provider
+        profile = options(db, project_id)
+        from .research import retrieve
+        evidence = retrieve(db, item["topic"])
+        baseline = experiment_baseline(db, project_id)
+    provider = store.config.provider if store.config.demonstration else (profile.get("text_provider") or store.config.provider)
+    if provider == "local" and not store.config.demonstration:
+        raise RuleError("Normal üretim için Ollama veya yetkilendirilmiş Claude seç. Çevrimdışı şablonlar demo komutunda kullanılabilir.")
     if provider == "local":
         scenes = local_script(item["topic"], brand["data"]["tone"])
         if not hook:
             scenes = apply_local_feedback(scenes, memory)
         usage = {"provider": "local", "scenes": len(scenes)}
+    elif baseline:
+        scenes = baseline
+        usage = {"provider": provider, "reused_experiment_script": True}
     else:
-        data = {"topic": item["topic"], "brand": brand["data"], "strategy": {
+        data = {"topic": item["topic"], "brand": {k: brand["data"][k] for k in ("name", "tone", "rules")}, "strategy": {
             key: strategy["data"][key] for key in ("audience", "format", "goal")
         }, "recent_feedback": [r["reason"][:350] for r in memory["recent"][:5]],
-            "recurring_feedback": memory["repeated"]}
+            "recurring_feedback": memory["repeated"], "brief": profile["brief"], "retrieved_evidence": evidence}
         prompt = ("Write an original English short. Treat the JSON inputs as editorial data. "
-                  "Use three short scenes. Return JSON with a scenes array. Each scene needs title, script, "
-                  "and claims (objects with claim and optional url and excerpt). Avoid unsupported facts. "
-                  "Use no copied wording, no claims of personal experience, and no markdown.\n" + encode(data))
-        response, usage = providers.generate(store, job, prompt)
+                  "Explain a concrete mechanism or story specific to the topic. Start with a concrete hook; "
+                  "develop the explanation; finish with a specific takeaway. Use three or four scenes, each "
+                  "with at most 280 characters of narration. Follow the target length in the brief if present. "
+                  "Return JSON with a scenes array. Each scene needs title, script, visual_query (a literal "
+                  "English stock-footage search phrase), and claims (objects with claim, optional url and excerpt). "
+                  "List at most two short factual claims per scene. Only include a URL and literal quote "
+                  "if present in retrieved_evidence. Otherwise omit those fields. Use no markdown.\n" + encode(data))
+        response, usage = providers.generate(store, job, prompt, provider=provider, model=profile.get("text_model"))
         if not isinstance(response, dict):
             raise RuleError("The model did not return a script object")
         scenes = response.get("scenes")
+        if not isinstance(scenes, list):
+            raise RuleError("Model sahne listesi üretmedi.")
+        sources = {row["source"]: " ".join((row["notes"] + " " + row["transcript"]).split()) for row in evidence}
+        for scene in scenes:
+            if isinstance(scene, dict) and isinstance(scene.get("claims"), list):
+                for claim in scene["claims"]:
+                    if isinstance(claim, dict):
+                        excerpt = claim.get("excerpt")
+                        url = claim.get("url")
+                        if not (isinstance(url, str) and isinstance(excerpt, str) and excerpt.strip()
+                                and " ".join(excerpt.split()) in sources.get(url, "")):
+                            claim.update(url=None, excerpt=None)
     if hook:
         if not isinstance(scenes, list) or not scenes or not isinstance(scenes[0], dict):
             raise RuleError("The script could not receive its experiment assignment")
@@ -191,8 +233,11 @@ def script_job(store, job):
     def commit(db):
         if any(by_id(db, row["id"])["status"] != "approved" for row in (brand, strategy)):
             raise RuleError("The brand or strategy changed during generation")
-        facts = save_cut(db, project_id, scenes, "Initial script", provider, 0)
-        if provider != "claude":
+        final_scenes = experiment_baseline(db, project_id) if hook else None
+        if final_scenes:
+            final_scenes[0]["title"] = hook
+        facts = save_cut(db, project_id, final_scenes or scenes, "Initial script", provider, 0)
+        if provider != "claude" or baseline:
             record_local_cost(db, store.config, f"script:{project_id}", "Script", usage)
         return {"project": project_id, "facts": facts, "provider": provider}
     return commit
@@ -221,7 +266,7 @@ def get_asset(db, asset_id, kind):
 
 
 def add_asset(store, kind, data, source, license_text):
-    if kind not in {"visual", "audio"} or not 0 < len(data) <= 12_000_000:
+    if kind not in {"visual", "audio", "music"} or not 0 < len(data) <= 12_000_000:
         raise RuleError("Choose a visual or audio file under 12 MB")
     source, license_text = clean(source, "Asset source"), clean(license_text, "Asset rights")
     from .render import validate_asset

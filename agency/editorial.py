@@ -236,14 +236,15 @@ def niche_recommendation(db, interest="Practical creative skills"):
     })
 
 
-def brand_proposal(db, name, tone, voice, rules, accent="#6ee7bb"):
+def brand_proposal(db, name, tone, voice, rules, accent="#6ee7bb", speed=1.0):
+    from .studio import speech_rate
     accent = clean(accent, "Accent color", 7)
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
         raise RuleError("Use a six-digit hexadecimal accent color")
     return propose(db, "brand", "studio", {
         "name": clean(name, "Brand name", 48), "tone": clean(tone, "Tone", 100),
         "voice": clean(voice, "Narrator", 130), "rules": clean(rules, "Editorial rules", 1400),
-        "accent": accent,
+        "accent": accent, "speed": speech_rate(speed),
     })
 
 
