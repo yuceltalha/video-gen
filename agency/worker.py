@@ -3,7 +3,7 @@ import time
 from uuid import uuid4
 
 from .engine import run_engine
-from .store import StudioError, unpack
+from .store import unpack
 
 
 LEASE = 120
@@ -17,24 +17,6 @@ def claim(db):
                       WHERE id=(SELECT id FROM studio_jobs WHERE status='queued' ORDER BY id LIMIT 1)
                       RETURNING *""", (uuid4().hex, now+LEASE)).fetchone()
     return unpack(row) if row else None
-
-
-def inputs(db, store, job):
-    payload = job["payload"]
-    settings = payload["settings"]
-    visuals, music = [], None
-    for asset_id, kind in [(value, "visual") for value in settings.get("visuals", [])] + (
-        [(settings["music"], "music")] if settings.get("music") else []
-    ):
-        asset = db.execute("SELECT * FROM studio_assets WHERE id=? AND kind=?", (asset_id, kind)).fetchone()
-        if not asset:
-            raise StudioError("Seçilen medya artık kullanılamıyor.")
-        media = {**dict(asset), "path": str(store.path(asset["relative_path"]))}
-        if kind == "music":
-            music = media
-        else:
-            visuals.append(media)
-    return {**payload, "visuals": visuals, "music": music}
 
 
 def run_once(store):
@@ -58,9 +40,7 @@ def run_once(store):
     try:
         directory = store.output / f"{job['id']:05d}-{job['token'][:8]}"
         directory.mkdir()
-        with store.connection() as db:
-            payload = inputs(db, store, job)
-        result = run_engine(store, "video", payload, output=directory)
+        result = run_engine(store, "video", job["payload"], output=directory)
         for item in result["videos"]:
             files.append((store.relative(directory / item["mp4"]),
                           store.relative(directory / item["subtitles"]) if item["subtitles"] else None,

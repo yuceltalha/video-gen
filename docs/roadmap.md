@@ -1,7 +1,7 @@
 # Stüdyo yol haritası
 
-- Yerel üretim akışı Türkçe beş sayfadan yürütülür. Konu listesi, senaryo düzenleyici, üretim kuyruğu ve video kütüphanesi SQLite üzerinden çalışır.
-- MoneyPrinterTurbo güncellemelerinde önce sabitlenmiş alt modülün lisansını ve üretim akışındaki değişiklikleri incele. Ardından içe aktarılan bir taslağı Kokoro ile üret ve MP4, altyazı ve kaynak kaydını doğrula.
-- Arayüz değişikliklerinde aynı taslağı bireysel üretimde ve toplu kuyrukta dene. Her iki temada kütüphane, oynatma ve indirme akışlarını kontrol et.
+- Dört sayfalı yerel akış senaryo, sahne medyası, kayıtlı ön ayar ve üretim kuyruğunu kullanır.
+- MoneyPrinterTurbo güncellemelerinde sabitlenmiş alt modülün lisansını ve anlatım, stok, geçiş, kadraj, altyazı ve miks entegrasyonlarını kontrol et.
+- Üretim değişikliklerinde yerel görsel ve kliple bir bireysel, iki toplu çıktı üret. Oynatma ve indirme, sahne sınırları, altyazı ve önceki videoların korunmasını doğrula.
 
 Kurulum ve günlük kullanım [README](../README.md) içinde.

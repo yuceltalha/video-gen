@@ -1,17 +1,16 @@
 # AI Video Stüdyosu
 
-Bu proje Türkçe arayüzlü, tek kullanıcılı bir yerel video stüdyosudur. Kullanıcı konu veya JSON seçer, senaryoyu oluşturur veya düzenler, anlatıcı ve video ayarlarını belirler, ardından bir veya daha fazla MP4 üretir.
+Tek kullanıcılı yerel stüdyo, elle yazılan veya JSON ile içe aktarılan senaryolardan video üretir. Dört sayfa Video Oluştur, Medya Kütüphanesi, Videolarım ve Ayarlar’dır.
 
 ## Kod ve veri
 
-- Flask arayüzü `agency/studio_web.py` içinde. Sayfalar Ana Sayfa, Video Oluştur, Konu Listesi, Video Kütüphanesi ve Ayarlar.
-- `agency/engine.py`, sabitlenmiş MIT lisanslı MoneyPrinterTurbo Git alt modülünün üretim akışını kullanır. LLM, stok medya, anlatım, altyazı, müzik veya birleştirme için ikinci bir üretim motoru ekleme.
-- SQLite ana veri kaynağıdır. `studio_*` tabloları mevcut veritabanına eklenir. Eski tablolar, sürümler ve üretim dosyaları korunur. Şema geçişi tekrar çalıştırılabilir olmalı.
-- Medya ve veritabanını Git dışında tut. `data/output/` bitmiş dosyaları içerir. Medya kaynaklarını ve lisans bilgilerini kayıtlarla birlikte sakla.
-- Üretim sırası ve hata bilgileri yereldir. İsteğe bağlı kaynak ve maliyet kayıtlarını koru. Onay, yayınlama ve kurumsal yönetim adımları ekleme.
-- Yerel varsayılanlar Kokoro, `am_adam`, Ollama ve `qwen2.5:7b`. Ücretli çağrı veya harici yayın yapma.
-- Türkçe arayüz metinleri, iki tema, bireysel ve toplu üretim birlikte çalışmalıdır.
+- `agency/studio_web.py` Türkçe Flask arayüzünü sunar. Sahnelere medya atanır, süreleri anlatım belirler. Açık ve koyu temaları, kayıtlı tercihleri ve üretim ön ayarlarını koru.
+- `agency/engine.py`, sabitlenmiş MIT lisanslı MoneyPrinterTurbo Git alt modülünün anlatım, stok, kadraj, hareket, geçiş, altyazı, miks ve kodlama bileşenlerini kullanır. Sahne sınırları gerçek ses örneklerinden hesaplanır.
+- SQLite ana veri kaynağıdır. Şema değişiklikleri eklemeli ve tekrar çalıştırılabilir olmalı. Önceki projeleri, proje sürümlerini, medya kayıtlarını ve üretim dosyalarını koru.
+- Medya ve veritabanını Git dışında tut. Bitmiş MP4 ve altyazı `data/output/` altında kalıcıdır. Medyanın kaynağını ve lisansını kaydet.
+- Kokoro ve Chatterbox yerel anlatım servisleridir. Stok kaynağı olarak Pexels ve Pixabay anahtarları isteğe bağlıdır. Üretim yalnızca kullanıcı senaryosunu kullanır. Ücretli çağrı veya harici yayın yapma.
+- Projeleri bireysel ve toplu kuyruğa al. Zaman çizelgesi editörü, onay formu ve organizasyon yönetimi ekleme.
 
 ## Doğrulama
 
-`python -m unittest discover -s tests -v` komutunu çalıştır. Üretim entegrasyonu değiştiğinde Kokoro ile bir gerçek MP4 üret. MP4'ün çözülebildiğini, altyazı zamanlamasını ve kütüphanenin oynatma ve indirme uçlarını doğrula. GPU ayarına dokunulduğunda FFmpeg kodlama denemesi yap.
+`python -m unittest discover -s tests -v` komutunu çalıştır. Üretim entegrasyonu değiştiğinde Kokoro ile en az bir gerçek MP4 üret. Sahne sınırlarını, altyazı zamanlamasını, FFmpeg çözümlemesini, kütüphaneden oynatma ve indirme uçlarını ve GPU kodlama sonucunu doğrula.

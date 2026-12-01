@@ -10,11 +10,12 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULTS = {
     "language": "en", "narrator": "kokoro", "voice": "am_adam", "rate": 1.0,
-    "model": "qwen2.5:7b", "resolution": "1080", "aspect": "9:16", "fps": 30,
-    "minimum": 30, "maximum": 60, "subtitles": True, "gpu": "auto",
+    "resolution": "1080", "aspect": "9:16", "fps": 30, "subtitles": True, "gpu": "auto",
     "stock": "auto", "transition": "FadeIn", "music": "", "theme": "light",
+    "fit": "cover", "motion": "zoom", "captions": "sentence", "music_gain": .12,
 }
-PORTABLE_SETTINGS = (set(DEFAULTS) - {"theme", "music"}) | {"variants"}
+PORTABLE_SETTINGS = set(DEFAULTS) - {"theme", "music"}
+SETTINGS_KEYS = set(DEFAULTS) | {"visuals"}
 
 
 class StudioError(ValueError):
@@ -55,6 +56,14 @@ class Store:
             if not db.execute("SELECT 1 FROM studio_preferences WHERE name='migration_v1'").fetchone():
                 migrate(db, self)
                 db.execute("INSERT INTO studio_preferences VALUES('migration_v1','true')")
+            if not db.execute("SELECT 1 FROM studio_preferences WHERE name='presets_v1'").fetchone():
+                for name, options in (
+                    ("Dikey kısa video", {"aspect": "9:16", "fit": "cover", "motion": "zoom"}),
+                    ("Yatay anlatım", {"aspect": "16:9", "fit": "contain", "motion": "zoom"}),
+                    ("Kare sosyal video", {"aspect": "1:1", "transition": "SlideIn", "captions": "word_by_word"}),
+                ):
+                    save_preset(db, name, {**DEFAULTS, **options})
+                db.execute("INSERT INTO studio_preferences VALUES('presets_v1','true')")
 
     @contextmanager
     def connection(self, *, write=False):
@@ -83,7 +92,30 @@ class Store:
 
 def preferences(db):
     item = db.execute("SELECT value FROM studio_preferences WHERE name='studio'").fetchone()
-    return {**DEFAULTS, **(json.loads(item["value"]) if item else {})}
+    return {**DEFAULTS, **supported_settings(json.loads(item["value"]) if item else {})}
+
+
+def supported_settings(values):
+    values = {key: value for key, value in values.items() if key in SETTINGS_KEYS}
+    if values.get("narrator", "kokoro") not in ("kokoro", "chatterbox"):
+        values.update(narrator="kokoro", voice=DEFAULTS["voice"])
+    return values
+
+
+def topic_settings(db, item):
+    return {**preferences(db), **imported_options(item["source"]), **supported_settings(item["options"])}
+
+
+def presets(db):
+    return [{"id": row["id"], "name": row["name"], "options": json.loads(row["options"])}
+            for row in db.execute("SELECT * FROM studio_presets ORDER BY name COLLATE NOCASE")]
+
+
+def save_preset(db, name, options):
+    name = text(name, "Ön ayar adı", 80)
+    values = {key: value for key, value in options.items() if key in PORTABLE_SETTINGS | {"music"}}
+    db.execute("""INSERT INTO studio_presets(name,options) VALUES(?,?)
+                  ON CONFLICT(name) DO UPDATE SET options=excluded.options""", (name, json_text(values)))
 
 
 def save_preferences(db, values):
@@ -163,6 +195,23 @@ def imported_records(raw):
             if not isinstance(scene, dict):
                 raise StudioError(f"{title} için sahneler JSON nesnesi olmalı.")
             parts.append(text(scene.get("script"), "Sahne metni", 4000))
+            for field in ("title", "asset_search_terms"):
+                if scene.get(field) is not None:
+                    text(scene[field], "Sahne bilgisi", 500, optional=True)
+            media = scene.get("media_id")
+            if media is not None and (type(media) is not int or not 0 < media < 10**12):
+                raise StudioError("Sahne medyası bir kütüphane kimliği olmalı.")
+        overrides = record.get("studio_scene_overrides", {})
+        if not isinstance(overrides, dict) or len(overrides) > 50:
+            raise StudioError("JSON sahne atamaları geçersiz.")
+        for patch in overrides.values():
+            if not isinstance(patch, dict):
+                raise StudioError("JSON sahne ataması bir nesne olmalı.")
+            media = patch.get("media_id")
+            if media is not None and (type(media) is not int or not 0 < media < 10**12):
+                raise StudioError("Sahne medyası bir kütüphane kimliği olmalı.")
+            if "query" in patch:
+                text(patch["query"], "Stok araması", 180, optional=True)
         script = text(record.get("script", "\n\n".join(parts)), "Senaryo", 12000, optional=True)
         yield identity, title, script, record
 
@@ -208,14 +257,14 @@ def imported_options(source):
         if not isinstance(voice, str):
             raise StudioError("Ses kimliği metin olmalı.")
         narrator, separator, name = voice.partition(":")
-        if separator:
+        if separator and narrator in CHOICES["narrator"]:
             values.update(narrator=narrator, voice=name)
-        else:
+        elif not separator:
             values["voice"] = voice
     portable = source.get("studio_settings", {})
     if not isinstance(portable, dict):
         raise StudioError("Stüdyo ayarları bir JSON nesnesi olmalı.")
-    values.update({key: value for key, value in portable.items() if key in PORTABLE_SETTINGS})
+    values.update(supported_settings({key: value for key, value in portable.items() if key in PORTABLE_SETTINGS}))
     if "subtitles" in values:
         if not isinstance(values["subtitles"], bool):
             raise StudioError("Altyazı ayarı true veya false olmalı.")
@@ -309,17 +358,23 @@ def upload(store, kind, title, source, license_name, upload):
 
 
 def enqueue(db, ids, override=None):
+    from .scenes import build_scenes
+
     ids = list(dict.fromkeys(ids))
     if not 1 <= len(ids) <= 100:
         raise StudioError("Bir seferde en çok 100 konu seç.")
     batch, count = uuid4().hex, 0
-    defaults = preferences(db)
     for topic_id in ids:
         item = topic(db, topic_id)
         if not item["script"]:
-            raise StudioError(f"{item['title']} için önce bir senaryo yaz veya oluştur.")
-        settings = {**defaults, **imported_options(item["source"]), **item["options"], **(override or {})}
-        payload = json_text({**item, "settings": settings})
+            raise StudioError(f"{item['title']} için önce bir senaryo yaz.")
+        settings = {**topic_settings(db, item), **(override or {})}
+        scenes = build_scenes(item)
+        for scene in scenes:
+            asset = scene.get("media_id")
+            if asset and not db.execute("SELECT 1 FROM studio_assets WHERE kind='visual' AND id=?", (asset,)).fetchone():
+                raise StudioError(f"{scene['title']} için seçilen medya bu kütüphanede bulunamadı.")
+        payload = json_text({**item, "settings": settings, "scenes": scenes})
         exists = db.execute("""SELECT 1 FROM studio_jobs WHERE topic_id=? AND version=? AND payload=?
                               AND status IN ('queued','running')""", (topic_id, item["version"], payload)).fetchone()
         if not exists:

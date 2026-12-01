@@ -1,12 +1,13 @@
 """Local studio adapter. MoneyPrinterTurbo owns the production pipeline."""
 import base64
 from contextlib import ExitStack
+from datetime import timedelta
 from functools import lru_cache
 import io
 import json
+import math
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -16,16 +17,17 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 from uuid import uuid4
 import wave
 
+from .scenes import build_scenes, search_queries
 from .settings import NARRATORS
-from .store import ROOT, StudioError, json_text
+from .store import DEFAULTS, ROOT, Store, StudioError, json_text, supported_settings
 
 
 VENDOR = ROOT / "vendor" / "MoneyPrinterTurbo"
-SERVICES = {"ollama": "http://127.0.0.1:11434", "kokoro": "http://127.0.0.1:8880",
-            "chatterbox": "http://127.0.0.1:4123", "voxcpm": "http://127.0.0.1:8001"}
+SERVICES = {"kokoro": "http://127.0.0.1:8880", "chatterbox": "http://127.0.0.1:4123"}
 DISPLAY_VOICES = {"kokoro": ("am_adam", "af_heart", "am_michael", "bm_george"),
-                  "edge": ("en-US-GuyNeural", "en-US-JennyNeural", "en-GB-RyanNeural", "tr-TR-EmelNeural"),
-                  "chatterbox": ("default",), "voxcpm": ("default",)}
+                  "chatterbox": ("default",)}
+STOCK = ("pexels", "pixabay")
+PCM_RATE = 24000
 
 
 class LocalOnlyRedirects(HTTPRedirectHandler):
@@ -53,16 +55,15 @@ def gpu_available():
         return False
 
 
+def stock_keys():
+    return {name: os.environ["AGENCY_" + name.upper() + "_KEY"]
+            for name in STOCK if os.environ.get("AGENCY_" + name.upper() + "_KEY")}
+
+
 def detect():
-    result = {"models": [], "voices": dict(DISPLAY_VOICES), "gpu": gpu_available(),
+    result = {"stock": sorted(stock_keys()), "voices": dict(DISPLAY_VOICES), "gpu": gpu_available(),
               "engine": (VENDOR / "app" / "services" / "task.py").is_file()}
-    try:
-        models = read_json(SERVICES["ollama"] + "/api/tags")["models"]
-        result["models"] = [row["name"] for row in models if "cloud" not in row["name"].casefold()]
-        result["ollama"] = True
-    except (URLError, TimeoutError, ValueError, KeyError):
-        result["ollama"] = False
-    for name in ("kokoro", "chatterbox", "voxcpm"):
+    for name in SERVICES:
         try:
             read_json(SERVICES[name] + ("/health" if name == "kokoro" else "/v1/models"))
             result[name] = True
@@ -144,10 +145,10 @@ def kokoro_timestamps(original, voice_module):
     return render
 
 
-def ffmpeg(*arguments):
+def ffmpeg(*arguments, cwd=None, timeout=180):
     from imageio_ffmpeg import get_ffmpeg_exe
     return subprocess.run([get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-                           *map(str, arguments)], capture_output=True, timeout=180, check=True)
+                           *map(str, arguments)], capture_output=True, timeout=timeout, cwd=cwd, check=True)
 
 
 def editorial_card(directory, title, number):
@@ -168,61 +169,195 @@ def editorial_card(directory, title, number):
     return target
 
 
-def stage_visual(source, directory, index):
+def stage_visual(source, directory, seconds, codec):
     from PIL import Image, ImageOps
 
     if source.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
-        target = directory / (str(index) + source.suffix)
-        shutil.copyfile(source, target)
+        target = directory / "source.mp4"
+        scale = ("scale=w='trunc(iw*max(1,480/min(iw,ih))/2)*2':"
+                 "h='trunc(ih*max(1,480/min(iw,ih))/2)*2'")
+        ffmpeg("-i", source, "-t", seconds + .2, "-map", "0:v:0", "-an",
+               "-vf", scale, "-c:v", codec, "-pix_fmt", "yuv420p", target)
         return target
-    target = directory / f"{index}.jpg"
+    target = directory / "source.jpg"
     with Image.open(source) as image:
         upright = ImageOps.exif_transpose(image).convert("RGB")
-        scale = max(1.0, 480 / min(upright.size))
-        if scale > 1:
+        scale = min(1800 / max(upright.size), 1.0)
+        scale = max(scale, 480 / min(upright.size))
+        if scale != 1:
             upright = upright.resize(tuple(round(value * scale) for value in upright.size), Image.Resampling.LANCZOS)
         upright.save(target, quality=93)
     return target
 
 
+def public_asset(item):
+    return {key: value for key, value in item.items() if key not in {"path", "relative_path"}}
+
+
+def load_assets(store, settings, scenes):
+    visuals = set(settings.get("visuals", [])) | {scene["media_id"] for scene in scenes if scene.get("media_id")}
+    music = int(settings["music"]) if settings.get("music") else None
+    assets = {}
+    with store.connection() as db:
+        for ident, kind in [(ident, "visual") for ident in visuals] + ([(music, "music")] if music else []):
+            row = db.execute("SELECT * FROM studio_assets WHERE id=? AND kind=?", (ident, kind)).fetchone()
+            if not row:
+                raise StudioError("Seçilen medya artık bu kütüphanede bulunmuyor.")
+            assets[ident] = {**row, "path": str(store.path(row["relative_path"]))}
+    return assets, assets.get(music)
+
+
+def visual_sources(task, video, utils, schema, scene_id, folder, scene, title, asset, provider, params, seconds, codec):
+    if asset:
+        path = stage_visual(Path(asset["path"]), folder, seconds, codec)
+        attribution = {"visual": public_asset(asset)}
+    elif provider != "local":
+        queries = search_queries(scene, title)
+        stock_params = params.model_copy(update={"video_source": provider, "video_terms": queries,
+                                                 "match_materials_to_script": True})
+        task.save_script_data(scene_id, scene["script"], queries, stock_params)
+        clips = task.get_video_materials(scene_id, stock_params, queries, seconds)
+        manifest = Path(utils.task_dir(scene_id)) / "script.json"
+        if clips:
+            sources = json.loads(manifest.read_text(encoding="utf-8")).get("material_sources", [])
+            return clips, {"provider": provider, "queries": queries, "stock_assets": sources}
+        path = editorial_card(folder, scene["title"] if scene["query"] else title, 0)
+        attribution = {"warning": "Stok klibi bulunamadı.", "provider": provider, "queries": queries}
+    else:
+        caption = scene["title"] if not scene["title"].startswith("Sahne ") else title
+        path = editorial_card(folder, caption, 0)
+        attribution = {}
+    if not asset:
+        attribution["visual"] = {"title": path.stem, "source": "Stüdyo başlık kartı", "license": "Özgün stüdyo görseli"}
+    materials = video.preprocess_video([schema.MaterialInfo(provider="local", url=str(path))],
+                                       clip_duration=math.ceil(seconds) + 2, image_motion=params.image_motion)
+    if not materials:
+        raise StudioError(f"{scene['title']} için görsel hazırlanamadı.")
+    return [item.url for item in materials], attribution
+
+
+def render_scenes(task, video, utils, schema, params, payload, folder, output, codec, cleanup):
+    from edge_tts.srt_composer import Subtitle, compose
+    from app.utils.subtitle_reader import moviepy_subtitles
+
+    settings = payload["settings"]
+    scenes = payload.get("scenes") or build_scenes(payload)
+    if not scenes:
+        raise StudioError("Üretmek için önce bir senaryo yaz.")
+    assets, music = load_assets(Store(Path(os.environ["MPT_HOME"]).parent), settings, scenes)
+    if music:
+        songs = Path(utils.song_dir())
+        songs.mkdir(parents=True, exist_ok=True)
+        staged_song = songs / (uuid4().hex + Path(music["path"]).suffix)
+        shutil.copyfile(music["path"], staged_song)
+        cleanup.callback(staged_song.unlink, missing_ok=True)
+        params.bgm_file = str(staged_song)
+    pool = settings.get("visuals", [])
+    selected_stock = settings["stock"]
+    keys = stock_keys()
+    if selected_stock in STOCK and selected_stock not in keys and any(not scene.get("media_id") for scene in scenes):
+        raise StudioError("Stok araması için seçilen sağlayıcının API anahtarını ayarla.")
+    provider = next(iter(keys), "local") if selected_stock == "auto" else selected_stock
+    fps = settings["fps"]
+    frame_samples = PCM_RATE // fps
+    pcm = folder / "narration.wav"
+    subtitle_path = output / "altyazi.srt"
+    cues, timeline, filenames = [], [], []
+    cursor = 0
+    with wave.open(str(pcm), "wb") as narration:
+        narration.setparams((1, 2, PCM_RATE, 0, "NONE", "not compressed"))
+        for index, scene in enumerate(scenes):
+            scene_id = uuid4().hex
+            work = folder / f"s-{index:02d}"
+            work.mkdir()
+            audio_file, _, maker = task.generate_audio(scene_id, params, scene["script"])
+            if not audio_file:
+                raise StudioError(f"{scene['title']} için anlatım oluşturulamadı.")
+            scene_pcm = work / "scene.wav"
+            ffmpeg("-i", audio_file, "-vn", "-ac", 1, "-ar", PCM_RATE, "-c:a", "pcm_s16le", scene_pcm)
+            with wave.open(str(scene_pcm), "rb") as audio:
+                count = audio.getnframes()
+                samples = audio.readframes(count)
+            if not count:
+                raise StudioError(f"{scene['title']} için anlatım boş.")
+            frames = (count + frame_samples - 1) // frame_samples
+            narration.writeframesraw(samples + bytes((frames * frame_samples - count) * 2))
+            if settings["subtitles"]:
+                clip_subtitles = task.generate_subtitle(scene_id, params, scene["script"], maker, audio_file)
+                entries = moviepy_subtitles(clip_subtitles)
+                if not entries:
+                    raise StudioError(f"{scene['title']} için altyazı oluşturulamadı.")
+                for (start, end), caption in entries:
+                    clipped = min(end, frames / fps)
+                    if start < clipped:
+                        cues.append(Subtitle(len(cues) + 1, timedelta(seconds=cursor / fps + start),
+                                             timedelta(seconds=cursor / fps + clipped), caption))
+            asset_id = scene.get("media_id")
+            if not asset_id and pool and selected_stock in {"local", "auto"}:
+                asset_id = pool[index % len(pool)]
+            local_asset = assets.get(asset_id)
+            seconds = frames / fps
+            clips, detail = visual_sources(task, video, utils, schema, scene_id, work, scene, payload["title"],
+                                           local_asset, provider, params, seconds, codec)
+            combined = work / "combined.mp4"
+            video.combine_videos(str(combined), clips, audio_file, video_aspect=params.video_aspect,
+                                 video_concat_mode="sequential", video_transition_mode=params.video_transition_mode,
+                                 video_fit_mode=params.video_fit_mode, max_clip_duration=math.ceil(seconds) + 2)
+            # Impose the narration frame count at every join. Extend a partial final
+            # frame if an upstream material runs short.
+            exact = f"scene-{index:02d}.mp4"
+            ffmpeg("-i", combined, "-an", "-vf", "tpad=stop_mode=clone:stop_duration=1",
+                   "-frames:v", frames, "-c:v", codec, "-pix_fmt", "yuv420p", "-r", fps, folder / exact)
+            filenames.append(exact)
+            timeline.append({"index": index + 1, "title": scene["title"], "start_frame": cursor,
+                             "end_frame": cursor + frames, **detail})
+            cursor += frames
+    if settings["subtitles"]:
+        subtitle_path.write_text(compose(cues), encoding="utf-8")
+    order = folder / "order.txt"
+    order.write_text("".join(f"file '{name}'\n" for name in filenames), encoding="ascii")
+    montage = folder / "montage.mp4"
+    ffmpeg("-f", "concat", "-safe", 1, "-i", order, "-c", "copy", montage)
+    filename, poster = "video-1.mp4", "kapak-1.jpg"
+    mixed = video.generate_video(str(montage), str(pcm), str(subtitle_path) if cues else "", str(output / filename), params)
+    warnings = []
+    if music and not mixed:
+        warnings.append("Arka plan müziği karıştırılamadı.")
+    if any(scene.get("warning") for scene in timeline):
+        warnings.append("Bazı sahnelerde stok yerine başlık kartı kullanıldı.")
+    ffmpeg("-ss", min(1, cursor / fps / 3), "-i", output / filename,
+           "-frames:v", 1, "-vf", "scale=480:-2", output / poster)
+    ffmpeg("-xerror", "-i", output / filename, "-f", "null", "-", timeout=350)
+    (output / "kaynaklar.json").write_text(json.dumps({
+        "engine": "MoneyPrinterTurbo", "encoder": codec, "fps": fps,
+        "scene_timing": "narration", "scenes": timeline, "music": public_asset(music) if music else None,
+        "warnings": warnings,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"videos": [{"mp4": filename, "poster": poster, "subtitles": subtitle_path.name if cues else None,
+                        "duration": cursor / fps}]}
+
+
 def make_result(mode, payload, output, cleanup):
     sys.path.insert(0, str(VENDOR))
-    from app import paths
     from app.config import config
-    from app.models.schema import MaterialInfo, VideoAspect, VideoParams
-    from app.services import llm, state, task, video, voice
+    from app.models import schema
+    from app.services import task, video, voice
     from app.utils import utils
-    from loguru import logger
-    logger.enable("app")
-    settings = payload["settings"]
-    model = settings["model"]
-    if "cloud" in model.casefold():
-        raise StudioError("Yalnızca yerel Ollama modelleri kullanılabilir.")
-    config.app.update(llm_provider="ollama", ollama_model_name=model, subtitle_provider="edge",
-                      ollama_base_url=SERVICES["ollama"]+"/v1", enable_redis=False,
-                      upload_post_enabled=False, upload_post_auto_upload=False)
-    config.kokoro.update(base_url=SERVICES["kokoro"]+"/v1", api_key="", model_id="kokoro")
-    config.chatterbox.update(base_url=SERVICES["chatterbox"]+"/v1", api_key="", model_id="chatterbox")
-    config.voxcpm.update(base_url=SERVICES["voxcpm"]+"/v1", api_key="")
-    task.upload_post.upload_post_service.is_configured = lambda: False
 
-    if mode == "script":
-        prompt = (f"Target {settings['minimum']} to {settings['maximum']} seconds of narration at "
-                  f"{settings['rate']:.2f} speed. Write concise narration without directions or headings.")
-        script = llm.generate_script(payload["title"], language=settings["language"], paragraph_number=2,
-                                     video_script_prompt=prompt)
-        if not script or script.startswith("Error:"):
-            raise StudioError("Ollama senaryo döndüremedi. Ayarlar’dan kurulu modeli seç.")
-        return {"script": script}
+    settings = {**DEFAULTS, **supported_settings(payload["settings"])}
+    payload["settings"] = settings
+    config.app.update(subtitle_provider="edge", enable_redis=False,
+                      upload_post_enabled=False, upload_post_auto_upload=False)
+    keys = stock_keys()
+    for name in STOCK:
+        config.app[f"{name}_api_keys"] = [keys[name]] if name in keys else []
+    config.kokoro.update(base_url=SERVICES["kokoro"] + "/v1", api_key="", model_id="kokoro")
+    config.chatterbox.update(base_url=SERVICES["chatterbox"] + "/v1", api_key="", model_id="chatterbox")
 
     narrator = settings["narrator"]
     if narrator not in NARRATORS:
         raise StudioError("Desteklenen bir anlatıcı seç.")
-    voice_name = settings["voice"]
-    if narrator != "edge":
-        voice_name = f"{narrator}:{voice_name.removeprefix(narrator + ':')}"
-    elif not re.fullmatch(r"[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9]+Neural", voice_name):
-        raise StudioError("Edge sesi için en-US-GuyNeural gibi bir ses kimliği kullan.")
+    voice_name = f"{narrator}:{settings['voice'].removeprefix(narrator + ':')}"
     if narrator == "kokoro":
         voice.kokoro_tts = kokoro_timestamps(voice.kokoro_tts, voice)
     if mode == "preview":
@@ -232,6 +367,8 @@ def make_result(mode, payload, output, cleanup):
         if maker is None or not preview.is_file():
             raise StudioError("Ses önizlemesi oluşturulamadı. Anlatıcı servisini kontrol et.")
         return {}
+    if mode != "video":
+        raise StudioError("Üretim işlemi desteklenmiyor.")
 
     gpu = settings["gpu"]
     codec = "h264_nvenc" if gpu != "cpu" and gpu_available() else "libx264"
@@ -240,84 +377,21 @@ def make_result(mode, payload, output, cleanup):
     config.app.update(video_codec=codec, video_threads=4)
     video.fps = settings["fps"]
     if settings["resolution"] == "720":
-        natural_resolution = VideoAspect.to_resolution
-        VideoAspect.to_resolution = lambda aspect: tuple(round(value*2/3) for value in natural_resolution(aspect))
-    selected = payload.get("visuals", [])
-    stock = settings["stock"]
-    for name in ("pexels", "pixabay"):
-        config.app[f"{name}_api_keys"] = [os.environ["AGENCY_" + name.upper() + "_KEY"]] if os.environ.get(
-            "AGENCY_" + name.upper() + "_KEY") else []
-    if stock == "auto":
-        stock = "local" if selected else next((name for name in ("pexels", "pixabay")
-                                             if config.app[f"{name}_api_keys"]), "local")
-    if stock in ("pexels", "pixabay") and not config.app[f"{stock}_api_keys"]:
-        raise StudioError("Seçilen stok sağlayıcı için API anahtarı ayarlanmalı.")
-    if stock not in {"local", "pexels", "pixabay"}:
-        raise StudioError("Desteklenen bir medya kaynağı seç.")
-    local_materials = []
-    if stock == "local":
-        media_root = Path(utils.storage_dir("local_videos", create=True))
-        staged = Path(cleanup.enter_context(TemporaryDirectory(prefix="studio-", dir=media_root)))
-    if stock == "local" and not selected:
-        selected = [{"path": str(editorial_card(staged, payload["title"], number)),
-                     "source": "Stüdyo · Özgün başlık kartı", "license": "Özgün stüdyo görseli"} for number in range(3)]
-        local_materials = [item["path"] for item in selected]
-    elif stock == "local":
-        for index, item in enumerate(selected):
-            local_materials.append(str(stage_visual(Path(item["path"]), staged, index)))
-    music_file = ""
-    music = payload.get("music")
-    if music:
-        songs = paths.resource_directory("songs")
-        songs.mkdir(parents=True, exist_ok=True)
-        music_file = str(songs / (uuid4().hex + Path(music["path"]).suffix))
-        shutil.copyfile(music["path"], music_file)
-        cleanup.callback(Path(music_file).unlink, missing_ok=True)
-    scenes = payload.get("source", {}).get("scenes", [])
-    terms = [scene.get("asset_search_terms") for scene in scenes if isinstance(scene, dict)
-             and isinstance(scene.get("asset_search_terms"), str) and scene["asset_search_terms"].strip()][:25]
-    params = VideoParams(
-        video_subject=payload["title"], video_script=payload["script"], video_language=settings["language"],
-        video_terms=terms or (None if stock != "local" else [payload["title"]]),
-        voice_name=voice_name, voice_rate=settings["rate"], video_aspect=settings["aspect"],
-        video_source=stock, video_materials=[MaterialInfo(provider="local", url=file) for file in local_materials],
-        video_concat_mode="sequential", video_transition_mode=settings["transition"] or None,
-        bgm_type="custom" if music_file else "", bgm_file=music_file, bgm_volume=.12,
-        font_name="BeVietnamPro-Bold.ttf", font_size=58, subtitle_enabled=settings["subtitles"],
-        subtitle_position="bottom", video_count=settings.get("variants", 1),
+        natural_resolution = schema.VideoAspect.to_resolution
+        schema.VideoAspect.to_resolution = lambda aspect: tuple(round(value * 2 / 3) for value in natural_resolution(aspect))
+
+    params = schema.VideoParams(
+        video_subject=payload["title"], video_language=settings["language"], video_aspect=settings["aspect"],
+        voice_name=voice_name, voice_rate=settings["rate"], video_source="local",
+        video_transition_mode=settings["transition"] or None, video_fit_mode=settings["fit"],
+        image_motion=settings["motion"], bgm_type="custom" if settings["music"] else "",
+        bgm_volume=settings["music_gain"], font_name="BeVietnamPro-Bold.ttf", font_size=58,
+        subtitle_enabled=settings["subtitles"], subtitle_position="bottom",
+        subtitle_display_mode=settings["captions"],
+        subtitle_animation="pop_spring" if settings["captions"] == "word_by_word" else "none",
     )
-    task_id = uuid4().hex
-    response = task.start(task_id, params)
-    if not response or not response.get("videos"):
-        failure = state.state.get_task(task_id) or {}
-        raise StudioError("MoneyPrinterTurbo üretimi tamamlayamadı. " + str(failure.get("error", ""))[:380])
-    if settings["subtitles"] and not response.get("subtitle_path"):
-        raise StudioError("Senkronize altyazı oluşturulamadı. Altyazı ayarını ve ses servisini kontrol et.")
-    subtitles = None
-    if response.get("subtitle_path"):
-        subtitles = "altyazi.srt"
-        shutil.copyfile(response["subtitle_path"], output / subtitles)
-    artifacts = []
-    for i, source in enumerate(response["videos"], 1):
-        filename, poster = f"video-{i}.mp4", f"kapak-{i}.jpg"
-        shutil.copyfile(source, output / filename)
-        poster_time = min(1, response["audio_duration"] / 3)
-        ffmpeg("-ss", poster_time, "-i", output / filename, "-frames:v", "1", "-vf", "scale=480:-2", output / poster)
-        ffmpeg("-xerror", "-i", output / filename, "-f", "null", "-")
-        artifacts.append({"mp4": filename, "poster": poster, "subtitles": subtitles,
-                          "duration": response["audio_duration"]})
-    manifest = Path(utils.task_dir(task_id)) / "script.json"
-    stock_attribution = []
-    if stock != "local" and manifest.is_file():
-        stock_attribution = json.loads(manifest.read_text(encoding="utf-8")).get("material_sources", [])
-    (output / "kaynaklar.json").write_text(json.dumps({
-        "engine": "MoneyPrinterTurbo", "encoder": codec, "stock": stock,
-        "visuals": [{k: v for k,v in item.items() if k != "path"} for item in selected] if stock == "local" else [],
-        "stock_assets": stock_attribution,
-        "music": {k: v for k,v in music.items() if k != "path"} if music else None,
-        "warnings": response.get("warnings"),
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"videos": artifacts}
+    folder = Path(cleanup.enter_context(TemporaryDirectory(prefix="studio-", dir=utils.storage_dir("local_videos", create=True))))
+    return render_scenes(task, video, utils, schema, params, payload, folder, output, codec, cleanup)
 
 
 if __name__ == "__main__":
@@ -328,5 +402,6 @@ if __name__ == "__main__":
     except Exception as exc:
         import traceback
         traceback.print_exc()
-        body = {"error": str(exc)[:550] or type(exc).__name__}
+        detail = exc.stderr.decode(errors="replace").strip() if isinstance(exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
+        body = {"error": detail[-550:] or type(exc).__name__}
     Path(result).write_text(json_text(body), encoding="utf-8")
