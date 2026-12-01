@@ -1,0 +1,132 @@
+{% import 'macros.html' as ui with context %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · Media Agency</title><link rel="stylesheet" href="{{ url_for('static',filename='studio.css') }}"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="sidebar" aria-label="Workspace navigation">
+<a class="brand" href="{{ url_for('index') }}"><span class="mark" aria-hidden="true">◧</span><span>Media Agency<small>LOCAL STUDIO</small></span></a>
+<nav>{% for group,items in nav %}<div class="nav-group"><p>{{ group }}</p>
+{% for key,label in items %}<a {% if page == key %}aria-current="page"{% endif %} href="{{ url_for('index',page=key) }}">{{ label }}</a>{% endfor %}
+</div>{% endfor %}</nav>
+<div class="sidebar-foot"><span class="signal"></span> Local workspace</div>
+</aside>
+<div class="main-area">
+<header class="top"><span>Workspace <span class="quiet">/</span> {{ title }}</span>
+<div class="env"><span class="signal {% if stop or paused %}alert{% endif %}"></span>{{ 'Emergency stop' if stop else ('Workflows paused' if paused else 'Local operation') }}<span class="env-tag">DRY RUN</span></div></header>
+<main id="main">
+{% for category,msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}" role="status">{{ msg }}</div>{% endfor %}
+{% if page == 'dashboard' %}
+<div class="heading"><div><h1>Studio overview</h1><p>Research, make, and review short-form videos.</p></div>
+<a class="button" href="{{ url_for('index',page='calendar') }}">Content calendar</a></div>
+<div class="metrics">
+{% for label,value,note in [('Video projects',counts.projects,'Across all strategies'),('Pending reviews',counts.pending,'Decisions awaiting an editor'),('Active jobs',counts.queue,'Queued, running, or paused'),('Recorded spend','$%.2f'|format(counts.cost/1000000),'USD across all workflows')] %}
+<section class="metric"><div>{{ label }}</div><strong>{{ value }}</strong><small>{{ note }}</small></section>
+{% endfor %}
+</div>
+<div class="columns">
+<section class="panel"><div class="panel-head"><h2>Review inbox</h2><a href="{{ url_for('index',page='approvals') }}">All approvals</a></div>
+{% for item in pending[:6] %}{{ ui.review(item,page) }}{% else %}<div class="empty"><strong>You’re caught up</strong><p>New proposals and finished videos appear here.</p><a href="{{ url_for('index',page='research') }}">Open research</a></div>{% endfor %}
+</section>
+<section class="panel"><div class="panel-head"><h2>Editorial setup</h2></div>
+{% for key,label,destination in [('niche','Audience and niche','research'),('brand','Brand and narrator','brand'),('strategy','Weekly strategy','strategy')] %}
+<div class="row"><div><strong>{{ label }}</strong><small>{{ 'Approved · v' ~ active[key].number if active[key] else 'Needs an approved proposal' }}</small></div><a href="{{ url_for('index',page=destination) }}">{{ 'View' if active[key] else 'Set up' }}</a></div>
+{% endfor %}
+</section>
+</div>
+<section class="panel"><div class="panel-head"><h2>Recent workflow activity</h2><a href="{{ url_for('index',page='workflows') }}">View workflows</a></div>
+{% for job in jobs[:5] %}{{ ui.job_row(job,page) }}{% else %}<div class="empty compact">Your queued tasks will appear here.</div>{% endfor %}</section>
+{% else %}
+<div class="heading"><div><h1>{{ title }}</h1></div></div>
+{% if page == 'research' %}
+<div class="columns"><section class="panel padded"><h2>Research summary</h2><p>{{ research.observations }} documented observations</p><p>{{ research.opportunity }}</p>{{ ui.data_lines({'comparisons':research.comparisons, 'sources':research.sources}) }}</section>
+<section class="panel padded"><h2>Recommend an audience</h2>{{ ui.begin('niche',page) }}{{ ui.field('Starting niche','interest',placeholder='Desk lighting') }}<button>Generate recommendation</button></form></section></div>
+{% for item in proposals if item.kind == 'niche' %}{{ ui.review(item,page) }}{% endfor %}
+{% elif page == 'competitors' %}
+<div class="columns">
+<section class="panel padded"><h2>Add an account</h2>{{ ui.begin('competitor',page) }}
+<label>Platform<select name="platform">{% for name in ['Instagram','YouTube','TikTok','Other'] %}<option>{{ name }}</option>{% endfor %}</select></label>
+{{ ui.field('Account handle','handle') }}{{ ui.field('Account URL','url',type='url') }}{{ ui.area('Why compare this account?','reason') }}<button>Submit for approval</button></form></section>
+<section class="panel padded"><h2>Record an observation</h2>
+{{ ui.begin('observation',page) }}<label>Approved account<select name="competitor" required><option value="">Select account</option>{% for item in competitors if item.status == 'approved' %}<option value="{{ item.id }}">{{ item.scope }}</option>{% endfor %}</select></label>
+<div class="form-grid">{{ ui.field('Source URL','url',type='url') }}{{ ui.field('Collected on','collected',type='date') }}{{ ui.field('Topic','topic') }}{{ ui.field('Hook','hook') }}{{ ui.field('Duration in seconds','seconds',type='number') }}{{ ui.field('Narration style','narration') }}{{ ui.field('Visual style','visual') }}{{ ui.field('Views','views',type='number',optional=true) }}{{ ui.field('Engagement count','engagement',type='number',optional=true) }}</div><button>Save observation</button></form></section></div>
+{% for item in competitors %}<section class="panel padded">{{ ui.review(item,page) }}{{ ui.begin('remove',page) }}<input type="hidden" name="version_id" value="{{ item.id }}"><button class="secondary danger">Remove account</button></form></section>{% endfor %}
+<section class="panel padded"><h2>Import permitted observations</h2>
+<p>UTF-8 CSV columns. url, collected, topic, hook, seconds, narration, visual, views, engagement.</p>
+{{ ui.begin('import_observations',page,'multipart/form-data') }}
+<div class="form-grid"><label>Approved account<select name="competitor" required><option value="">Select account</option>
+{% for item in competitors if item.status == 'approved' %}<option value="{{ item.id }}">{{ item.scope }}</option>{% endfor %}</select></label>
+{{ ui.field('Observation CSV','file',type='file') }}</div><button>Import observations</button></form></section>
+{% elif page == 'brand' %}
+<section class="panel padded narrow"><h2>Propose a brand version</h2>
+{{ ui.begin('brand',page) }}<div class="form-grid">{{ ui.field('Brand name','name') }}{{ ui.field('Editorial tone','tone') }}{{ ui.field('English narrator','voice','en-us') }}{{ ui.field('Accent color','accent','#6ee7bb',type='color') }}</div>
+{{ ui.area('Editorial rules','rules') }}<button>Submit for approval</button></form></section>
+{% for item in proposals if item.kind == 'brand' %}{{ ui.review(item,page) }}{% endfor %}
+{% elif page == 'strategy' %}
+<section class="panel padded"><h2>Build this week’s strategy</h2><p>Uses the approved brand, audience, and available competitor observations.</p>
+{{ ui.begin('strategy',page) }}<button>Generate strategy</button></form></section>
+{% for item in proposals if item.kind in ['strategy','strategy_change'] %}{{ ui.review(item,page) }}{% endfor %}
+{% elif page == 'calendar' %}
+<section class="panel padded"><h2>Today’s short</h2><p>Choose the topic from the approved strategy and queue the script.</p>{{ ui.begin('start',page) }}<button>Queue today’s short</button></form></section>
+<section class="panel"><div class="panel-head"><h2>Content calendar</h2></div>
+{% for item in projects %}<div class="row"><div><strong>{{ item.topic }}</strong><small>{{ item.day }}</small></div><a href="{{ url_for('index',page='production') }}#project-{{ item.id }}">Open project</a></div>{% else %}<div class="empty">No shorts on the calendar.</div>{% endfor %}</section>
+<section class="panel"><div class="panel-head"><h2>Publication schedule</h2></div>
+{% for item in publications %}<div class="row"><div><strong>{{ item.package.topic }} · {{ platforms[item.platform] }}</strong><small>{{ item.scheduled|stamp }}</small></div>{{ ui.status(item.status) }}</div>{% else %}<div class="empty">No publications scheduled.</div>{% endfor %}</section>
+{% elif page == 'production' %}
+<section class="panel"><div class="panel-head"><h2>Production jobs</h2></div>
+{% for job in jobs if job.kind in ['script','render'] %}{{ ui.job_row(job,page,true) }}{% else %}<div class="empty">Queue a short from the content calendar.</div>{% endfor %}</section>
+{% for item in projects %}<section class="panel padded" id="project-{{ item.id }}"><h2>{{ item.topic }}</h2><p>{{ item.day }} · Cut {{ item.revision }}</p>
+{% if item.id in cuts %}{% for scene in cuts[item.id].scenes %}<div class="script"><strong>{{ scene.title }}</strong><p>{{ scene.script }}</p></div>{% endfor %}
+<div class="actions"><a href="{{ url_for('index',page='approvals') }}">Review facts and video</a><a href="{{ url_for('index',page='revisions') }}#revise-{{ item.id }}">Revise a scene</a></div>{% endif %}</section>{% endfor %}
+{% elif page == 'approvals' %}
+<section class="panel padded"><h2>Editorial approvals</h2>
+{% for item in approvals %}{{ ui.review(item,page) }}{% else %}<div class="empty">No proposals yet.</div>{% endfor %}</section>
+<section class="panel"><div class="panel-head"><h2>Approval history</h2></div>
+{% for item in decisions %}<div class="row"><div><strong>{{ item.kind|label }} · v{{ item.number }} · {{ item.action|label }}</strong><small>{{ item.actor }} · {{ item.created|stamp }}</small><small>{{ item.reason }}{% if item.rating %} · {{ item.rating }}/5{% endif %}</small></div></div>{% else %}<div class="empty">Decision history is empty.</div>{% endfor %}</section>
+{% elif page == 'revisions' %}
+<section class="panel padded"><h2>Import licensed media</h2>
+{{ ui.begin('asset',page,'multipart/form-data') }}<div class="form-grid"><label>Media type<select name="kind"><option value="visual">Visual (JPG or PNG)</option><option value="audio">Narration (WAV)</option></select></label>
+{{ ui.field('File','file',type='file') }}{{ ui.field('Source','source') }}{{ ui.field('License or permission','license') }}</div><button>Import asset</button></form></section>
+{% for item in projects if item.id in cuts %}
+<section class="panel padded" id="revise-{{ item.id }}"><h2>{{ item.topic }}</h2><p>Cut {{ item.revision }}</p>
+{% for scene in cuts[item.id].scenes %}<details class="review"><summary>{{ loop.index }}. {{ scene.title }}</summary><div class="review-body">
+{{ ui.begin('revise',page) }}<input type="hidden" name="project" value="{{ item.id }}"><input type="hidden" name="revision" value="{{ item.revision }}"><input type="hidden" name="index" value="{{ loop.index }}">
+{{ ui.field('Scene title','title',scene.title) }}{{ ui.area('English narration','script',scene.script) }}{{ ui.area('Subtitles','caption',scene.caption) }}
+<div class="form-grid">{% for kind in ['visual','audio'] %}<label>{{ kind|label }} asset<select name="{{ kind }}_id"><option value="">Studio-generated</option>{% for asset in assets if asset.kind == kind %}<option value="{{ asset.id }}" {% if scene[kind ~ '_id'] == asset.id %}selected{% endif %}>{{ asset.source }}</option>{% endfor %}</select></label>{% endfor %}</div>
+{% if scene.claims %}{{ ui.data_lines({'existing claims':scene.claims}) }}{% endif %}
+<details><summary>Evidence for factual claims</summary>{{ ui.field('Replace claims with','claim',optional=true) }}{{ ui.field('Source URL','url',type='url',optional=true) }}{{ ui.area('Exact source excerpt','excerpt',optional=true) }}<label class="check"><input type="checkbox" name="clear_claims"> Clear existing claims</label></details>
+{{ ui.area('Reason for revision','reason') }}<button>Save new cut</button></form></div></details>{% endfor %}
+</section>{% else %}<section class="panel empty">A project needs a script before you can revise scenes.</section>{% endfor %}
+<section class="panel"><div class="panel-head"><h2>Cut history</h2></div>
+{% for item in cut_history %}<details class="review"><summary>Project {{ item.project }} · Cut {{ item.revision }}</summary>
+<div class="review-body"><p>{{ item.note }} · {{ item.created|stamp }}</p>{{ ui.data_lines({'scenes':item.scenes}) }}</div></details>
+{% else %}<div class="empty">No cuts recorded.</div>{% endfor %}</section>
+{% elif page == 'budget' %}
+<section class="panel padded"><h2>Spending limits</h2><p>Current daily limit {{ budget.day }} µUSD · Monthly limit {{ budget.month }} µUSD. One dollar equals 1,000,000 µUSD.</p>
+{{ ui.begin('budget',page) }}<div class="form-grid">{{ ui.field('Daily limit in µUSD','day',budget.day,type='number') }}{{ ui.field('Monthly limit in µUSD','month',budget.month,type='number') }}</div><button>Submit budget proposal</button></form></section>
+{% for item in proposals if item.kind in ['budget','expense','sponsorship'] %}{{ ui.review(item,page) }}{% endfor %}
+<section class="panel"><div class="panel-head"><h2>Cost ledger</h2></div>
+{% for item in expenses %}<details class="review"><summary><span>{{ item.category }} · {{ item.operation }}</span>{{ ui.status(item.status) }}</summary><div class="review-body">{{ ui.data_lines(item) }}</div></details>{% else %}<div class="empty">No expense records.</div>{% endfor %}</section>
+<section class="panel padded"><h2>Reconcile a provider charge</h2>{{ ui.begin('expense',page) }}<div class="form-grid">{{ ui.field('Ledger operation','operation') }}{{ ui.field('Verified charge in µUSD','actual',type='number') }}</div>{{ ui.area('Provider usage or invoice evidence','reason') }}<button>Submit expense for approval</button></form></section>
+<section class="panel padded"><h2>Propose sponsorship agreement</h2>{{ ui.begin('sponsorship',page) }}{{ ui.field('Sponsor','name') }}{{ ui.area('Agreement terms','reason') }}<button>Submit agreement for review</button></form></section>
+{% elif page == 'workflows' %}
+<section class="panel"><div class="panel-head"><h2>Workflow controls</h2>
+{{ ui.begin('pause',page) }}<button class="secondary" name="value" value="{{ 'off' if paused else 'on' }}">{{ 'Resume workflows' if paused else 'Pause workflows' }}</button></form></div>
+{% for job in jobs %}{{ ui.job_row(job,page,true) }}{% else %}<div class="empty">No jobs have been queued.</div>{% endfor %}</section>
+<section class="panel"><div class="panel-head"><h2>Event log</h2></div>
+{% for item in events %}<div class="row"><div><strong>{{ item.name }}</strong><small>{{ item.at|stamp }} · {{ item.detail }}</small></div></div>{% else %}<div class="empty">No events recorded.</div>{% endfor %}</section>
+{% elif page == 'settings' %}
+<section class="panel padded"><h2>Runtime</h2>{{ ui.data_lines({'timezone':config.timezone,'text provider':config.provider,'encoder':config.encoder,'paid inference':config.paid_enabled,'publishing':'Dry run'}) }}</section>
+<section class="panel padded"><h2>Automation</h2>{{ ui.begin('automation',page) }}
+{% for key, label in [('daily_production','Queue a daily short from the approved weekly strategy'),('collect_metrics','Collect daily metrics from connected read APIs'),('weekly_reports','Queue a report for the previous week')] %}
+<label class="check"><input type="checkbox" name="{{ key }}" value="yes" {% if automation[key] %}checked{% endif %}>{{ label }}</label>{% endfor %}
+<p>Automatically schedule a dry run when a video receives final approval.</p>
+{% for key,label in platforms.items() %}<label class="check"><input type="checkbox" name="auto_{{ key }}" value="yes" {% if key in auto_platforms %}checked{% endif %}>{{ label }}</label>{% endfor %}
+<button>Save automation</button></form></section>
+<section class="panel padded"><h2>Emergency stop</h2><p>Pauses background work and blocks new job commits until cleared.</p>{{ ui.begin('stop',page) }}<button class="secondary danger" name="value" value="{{ 'off' if stop else 'on' }}">{{ 'Clear emergency stop' if stop else 'Activate emergency stop' }}</button></form></section>
+{% else %}
+{% include 'distribution.html' %}
+{% endif %}
+{% endif %}
+</main></div></div></body></html>

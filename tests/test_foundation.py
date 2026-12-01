@@ -58,4 +58,3 @@ class Foundation(unittest.TestCase):
             reserve(db, operation="b", estimate=3, category="test", timezone="UTC")
             with self.assertRaises(RuleError):
                 reserve(db, operation="b", estimate=3, category="test", timezone="UTC")
-

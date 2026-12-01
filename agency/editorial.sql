@@ -15,4 +15,3 @@ CREATE TABLE IF NOT EXISTS observations (
     seconds INTEGER NOT NULL, narration TEXT NOT NULL, visual TEXT NOT NULL,
     views INTEGER, engagement INTEGER, UNIQUE(source,collected)
 );
-

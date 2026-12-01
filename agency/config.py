@@ -28,4 +28,3 @@ class Config:
             provider=os.environ.get("AGENCY_PROVIDER", "local"),
             paid_enabled=os.environ.get("AGENCY_ALLOW_PAID") == "yes",
         )
-

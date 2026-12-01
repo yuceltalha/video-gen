@@ -85,6 +85,18 @@ def control(db, job_id: int, action: str):
     row = db.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
     if not row or row["status"] not in sources:
         raise RuleError("This workflow cannot change to the requested state")
+    if row["kind"] == "publication":
+        item = db.execute("SELECT * FROM publications WHERE job_id=?", (job_id,)).fetchone()
+        if not item or item["status"] not in {"scheduled", "cancelled"}:
+            raise RuleError("This publication has crossed the delivery boundary or is stale")
+        if action == "retry" and db.execute(
+            """SELECT 1 FROM publications WHERE project=? AND platform=? AND id!=?
+               AND status IN ('scheduled','running','published','uploaded_private','uncertain')""",
+            (item["project"], item["platform"], item["id"])
+        ).fetchone():
+            raise RuleError("A newer or delivered publication already exists for this platform")
+        db.execute("UPDATE publications SET status=? WHERE id=?",
+                   ("cancelled" if action == "cancel" else "scheduled", item["id"]))
     attempts = min(row["attempts"], row["max_attempts"] - 1) if action in {"retry", "resume"} else row["attempts"]
     available = time.time() if action == "retry" else row["available"]
     db.execute("UPDATE jobs SET status=?,attempts=?,available=?,token=NULL,lease_until=NULL WHERE id=?",
@@ -150,4 +162,3 @@ def finish(db, job, status, result, error):
                   token=NULL,lease_until=NULL WHERE id=?""",
                (status, encode(result), error, available, attempts, job.id))
     event(db, "job." + status, job_id=job.id)
-

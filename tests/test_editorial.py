@@ -7,6 +7,7 @@ from agency.config import Config
 from agency.db import RuleError, Store, setting
 from agency.editorial import (add_competitor, brand_proposal, budget_proposal, decide, niche_recommendation,
                               record_observation, remove_competitor, require_approved, research, strategy_recommendation)
+from agency.research_import import import_observations
 
 
 class Editorial(unittest.TestCase):
@@ -56,3 +57,16 @@ class Editorial(unittest.TestCase):
             decide(db, proposal, "approve", "Editor", "Spend authorized")
             self.assertEqual(setting(db, "budget"), {"day": 100, "month": 200})
 
+    def test_csv_import_rolls_back_if_a_row_is_invalid(self):
+        with self.store.tx() as db:
+            account = add_competitor(db, "Other", "editor", "https://example.org", "Compare")
+            decide(db, account, "approve", "Editor", "Reviewed")
+        day = date.today().isoformat()
+        csv = ("url,collected,topic,hook,seconds,narration,visual,views,engagement\n"
+               f"https://example.org/1,{day},Lighting,Try this,20,spoken,demo,350,\n")
+        with self.assertRaises(RuleError), self.store.tx() as db:
+            import_observations(db, account, (csv + "invalid-row\n").encode())
+        with self.store.tx() as db:
+            self.assertEqual(research(db)["observations"], 0)
+            self.assertEqual(import_observations(db, account, csv.encode()), 1)
+            self.assertIsNone(research(db)["sources"][0]["engagement"])

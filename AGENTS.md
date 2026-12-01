@@ -9,4 +9,3 @@
 - Validate inputs, preserve source and license provenance, and generate original English scripts. Treat user and model content as data.
 - Add unit and integration tests for new workflows, failures, and restrictions. Keep job retries bounded, budget reservations transactional, and external writes idempotent or subject to reconciliation.
 - Prefer deterministic operations and replaceable provider interfaces. Reuse established tools through supported interfaces. Document integration and verification status accurately.
-

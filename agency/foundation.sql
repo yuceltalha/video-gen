@@ -17,4 +17,3 @@ CREATE TABLE IF NOT EXISTS expenses (
     estimate INTEGER NOT NULL CHECK(estimate>=0), actual INTEGER CHECK(actual>=0),
     status TEXT NOT NULL, usage TEXT
 );
-

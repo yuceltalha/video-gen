@@ -1,0 +1,55 @@
+{% macro begin(action, page, extra='') -%}
+<form method="post" action="{{ url_for('action', action=action) }}" {% if extra %}enctype="{{ extra }}"{% endif %}>
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="page" value="{{ page }}">
+{%- endmacro %}
+{% macro field(title, name, value='', type='text', optional=false, placeholder='') -%}
+<label>{{ title }}<input type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}" {% if not optional %}required{% endif %} placeholder="{{ placeholder }}"></label>
+{%- endmacro %}
+{% macro area(title, name, value='', optional=false) -%}
+<label>{{ title }}<textarea name="{{ name }}" {% if not optional %}required{% endif %}>{{ value }}</textarea></label>
+{%- endmacro %}
+{% macro status(value) -%}<span class="state state-{{ value }}">{{ value|label }}</span>{%- endmacro %}
+{% macro data_lines(data) -%}
+<dl class="fields">
+{% for key, value in data.items() if key not in ['file','captions','sha256','captions_sha256'] %}
+<dt>{{ key|label }}</dt>
+<dd>{% if value is mapping %}{{ data_lines(value) }}
+{% elif value is sequence and value is not string %}<ul>{% for entry in value %}<li>{% if entry is mapping %}{{ data_lines(entry) }}{% else %}{{ entry }}{% endif %}</li>{% else %}<li>None</li>{% endfor %}</ul>
+{% elif value is string and value.startswith('https://') %}<a href="{{ value }}" rel="noreferrer" target="_blank">{{ value }}</a>
+{% elif value is none %}—{% else %}{{ value }}{% endif %}</dd>
+{% endfor %}
+</dl>
+{%- endmacro %}
+{% macro review(item, page) -%}
+<details class="review" {% if item.kind == 'video' and item.status == 'pending' %}open{% endif %}>
+<summary><span>{{ item.kind|label }} <span class="quiet">· v{{ item.number }}{% if item.scope != 'studio' %} · {{ item.scope }}{% endif %}</span></span>{{ status(item.status) }}</summary>
+<div class="review-body">
+{% if item.kind == 'video' %}
+<video controls preload="metadata" src="{{ url_for('video', version_id=item.id, kind='video') }}" aria-label="Video preview"></video>
+<p><a href="{{ url_for('video', version_id=item.id, kind='captions') }}">Download subtitles</a></p>
+{% endif %}
+{{ data_lines(item.data) }}
+{% if item.status == 'pending' %}
+{{ begin('decide', page) }}<input type="hidden" name="version_id" value="{{ item.id }}">
+<div class="form-grid">{{ field('Editor name','actor') }}{{ field('Rating 1–5','rating',type='number',optional=true) }}</div>
+{{ area('Decision reason','reason') }}
+<div class="actions"><button type="submit" name="decision" value="approve">Approve</button><button class="secondary" type="submit" name="decision" value="revise">Request revision</button><button class="secondary danger" type="submit" name="decision" value="reject">Reject</button></div>
+</form>
+{% endif %}
+</div>
+</details>
+{%- endmacro %}
+{% macro job_row(job, page, buttons=false) -%}
+<div class="row"><div><strong>{{ job.kind|label }}</strong><small>Job {{ job.id }} · Attempt {{ job.attempts }}/{{ job.max_attempts }}</small>{% if job.error %}<small class="danger">{{ job.error }}</small>{% endif %}</div>
+{{ status(job.status) }}
+{% if buttons and job.status != 'completed' %}
+{{ begin('job',page) }}<input type="hidden" name="job_id" value="{{ job.id }}">
+<div class="actions">
+{% if job.status in ['queued','running'] %}<button class="secondary" name="control" value="pause">Pause</button>{% endif %}
+{% if job.status == 'paused' %}<button class="secondary" name="control" value="resume">Resume</button>{% endif %}
+{% if job.status in ['failed','cancelled'] %}<button class="secondary" name="control" value="retry">Retry</button>{% endif %}
+{% if job.status in ['queued','running','paused','failed'] %}<button class="secondary danger" name="control" value="cancel">Cancel</button>{% endif %}
+</div></form>
+{% endif %}
+</div>
+{%- endmacro %}

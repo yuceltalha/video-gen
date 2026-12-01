@@ -67,4 +67,3 @@ def setting(db, key, default=None):
 def set_setting(db, key, value):
     db.execute("INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                (key, encode(value)))
-

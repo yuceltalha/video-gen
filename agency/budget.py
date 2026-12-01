@@ -39,4 +39,3 @@ def settle(db, operation: str, actual: int | None, usage: dict):
     if not changed:
         raise RuleError("No unsettled cost reservation exists")
     event(db, "cost." + status, operation=operation, actual=actual)
-

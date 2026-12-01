@@ -7,4 +7,3 @@
 5. **Publication and analytics**. Stage platform packages, support approved comment drafts, schedule deterministic dry runs, store metrics and costs, and propose weekly reports. Acceptance requires idempotency, stale approval, and disconnected-provider tests.
 6. **Optimization**. Reuse feedback, test controlled variants, and prepare changes for human review. Acceptance requires stable assignment, controlled comparisons, and approved editorial versions.
 7. **Validation**. Exercise the end-to-end MVP locally, check recovery and controls, and document repeatable setup, results, and remaining live integrations.
-

@@ -98,7 +98,7 @@ def invalidate(db, kind, scope):
         event(db, "approval.invalidated", version_id=row["id"])
 
 
-def decide(db, version_id, action, actor, reason, rating=None):
+def decide(db, version_id, action, actor, reason, rating=None, *, config=None):
     if action not in {"approve", "reject", "revise"}:
         raise RuleError("Unknown decision")
     row = by_id(db, version_id)
@@ -109,6 +109,11 @@ def decide(db, version_id, action, actor, reason, rating=None):
     reason = clean(reason, "Decision reason", 1200)
     rating = integer(rating, "Rating", 1, 5, optional=True)
     if action == "approve":
+        if row["kind"] == "video":
+            if config is None:
+                raise RuleError("Video approval requires media verification")
+            from .production import assert_video
+            assert_video(db, config, version_id, approved=False)
         if row["kind"] == "strategy_change":
             data = row["data"]
             strategy = require_approved(db, "strategy")
@@ -128,6 +133,9 @@ def decide(db, version_id, action, actor, reason, rating=None):
                 raise RuleError("Explain how you resolved the uncertain claims")
         if row["kind"] == "budget":
             set_setting(db, "budget", row["data"])
+        if row["kind"] == "expense":
+            from .distribution import approve_expense
+            approve_expense(db, row["data"])
         db.execute(
             """UPDATE versions SET status='superseded' WHERE kind=? AND scope=? AND status='approved'""",
             (row["kind"], row["scope"])
@@ -136,6 +144,12 @@ def decide(db, version_id, action, actor, reason, rating=None):
     db.execute("UPDATE versions SET status=? WHERE id=?", (state, version_id))
     db.execute("INSERT INTO decisions(version_id,action,actor,reason,rating,created) VALUES(?,?,?,?,?,?)",
                (version_id, action, actor, reason, rating, time.time()))
+    if row["kind"] == "facts" and action == "approve":
+        from .production import queue_render
+        queue_render(db, int(row["scope"]))
+    if row["kind"] == "video" and action == "approve":
+        from .distribution import schedule_on_approval
+        schedule_on_approval(db, config, row)
     event(db, "approval." + state, version_id=version_id, kind=row["kind"])
 
 
@@ -255,4 +269,3 @@ def budget_proposal(db, day, month):
     if day > month:
         raise RuleError("The daily limit must fit within the monthly limit")
     return propose(db, "budget", "studio", {"day": day, "month": month})
-

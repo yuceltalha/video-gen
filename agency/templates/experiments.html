@@ -1,0 +1,13 @@
+<div class="columns">
+<section class="panel padded"><h2>Test an opening title</h2><p>New projects use balanced pairs with the same topic, format, and local narration. Revised cuts do not count toward the comparison.</p>
+{{ ui.begin('experiment',page) }}
+<div class="form-grid">{{ ui.field('Experiment name','name') }}<label>Platform<select name="platform">{% for key,label in platforms.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+{{ ui.field('Control opening title','control') }}{{ ui.field('Variant opening title','variant') }}</div>
+{{ ui.area('Hypothesis','hypothesis') }}{{ ui.field('Target videos per variant','target','8',type='number') }}<button>Start experiment</button></form></section>
+<section class="panel padded"><h2>Repeated editorial feedback</h2>
+{% if feedback.repeated %}{{ ui.data_lines(feedback.repeated) }}{% else %}<p>No issue has repeated in the 30 most recent fact and video decisions.</p>{% endif %}</section>
+</div>
+<section class="panel padded"><h2>Experiment history</h2>
+{% for item in experiments %}<details class="review"><summary>{{ item.title }} · {{ platforms[item.platform] }} {{ ui.status(item.status) }}</summary><div class="review-body"><p>{{ item.hypothesis }}</p>{{ ui.data_lines(item.comparison) }}
+{% if item.status == 'active' %}{{ ui.begin('end_experiment',page) }}<input type="hidden" name="experiment_id" value="{{ item.id }}"><button class="secondary">End experiment</button></form>{% endif %}</div></details>
+{% else %}<div class="empty">No experiments recorded.</div>{% endfor %}</section>
