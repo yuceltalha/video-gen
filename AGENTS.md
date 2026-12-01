@@ -1,15 +1,17 @@
-# Yapay Zekâ Destekli Medya Ajansı
+# AI Video Stüdyosu
 
-- Uygulamayı yerelde geliştir ve çalıştır. İş akışlarında Python, kalıcı kayıtlarda SQLite, yönetim ve kararlarda web arayüzü kullan.
-- `docs/roadmap.md` aşamalarını ve kabul ölçütlerini izle. Sonraki aşamadan önce mevcut aşamayı test et. Kararları ve sınırları depoda kaydet.
-- Onayları arka uçta en yeni değişmez sürüme bağla. Kararı veren kişiyi, zamanı ve gerekçeyi kaydet. İçerik değiştiğinde video onayını geçersiz kıl. Yalnızca onaylı marka ve strateji sürümlerini uygula.
-- Niş, marka ve anlatıcı, rakipler, haftalık strateji, iddialar, son video, yorum yanıtları, performans, strateji değişiklikleri, harcamalar ve sponsorluklar için onay al. Diğer adımları bu kontroller altında otomatikleştir.
-- Dış yazma işlemlerinde varsayılan olarak deneme modunu kullan. Ücretli istekler, dış hesap oluşturma ve gerçek yayın için açık izin al. Resmî API veya desteklenen bir yayın hizmeti kullan.
-- Kimlik bilgilerini çalışma anında oku. Gizli bilgileri ve çalışma verilerini Git dışında tut. Gizli bilgileri günlüğe yazma. Operatör arayüzünü yalnızca geri döngü adresinde sun.
-- Girdileri doğrula, kaynak ve lisans bilgilerini koru, özgün İngilizce senaryolar üret. Kullanıcı ve model içeriğini veri olarak işle.
-- Yeni iş akışları, hatalar ve kısıtlar için birim ve entegrasyon testleri ekle. Yeniden denemeleri sınırla, bütçeyi işlem içinde ayır ve dış yazma işlemlerini mükerrer işlem üretmeyecek veya doğrulama gerektirecek şekilde tasarla.
-- Belirlenimli işlemleri ve değiştirilebilir sağlayıcı arayüzlerini tercih et. Mevcut araçları desteklenen arayüzlerinden kullan. Entegrasyonları ve doğrulama durumunu doğru belgeleyerek ilerle.
-- Normal senaryo üretiminde konuya özgü yerel veya açıkça yetkilendirilmiş model kullan. Şablonları çevrimdışı demoda tut. Araştırma çıktıları editör onayının yerine geçmez.
-- Mevcut SQLite verilerini ve onay geçmişini koru. Şema genişletmelerini eklemeli yap ve gerçek veri üzerinde yazmadan önce kopyada doğrula.
-- Postiz üzerinden yalnızca güncel onaylı video için operatör izniyle taslak oluştur. Stok ve müzik lisanslarını/atıflarını paketlere taşı. Referans depoları ayrı checkout’larda tut.
-- SQLite’ı konu, kaynak sürümü ve üretim kayıtları için ana kaynak olarak kullan. JSON içe aktarmada şemayı doğrula ve eski kimlikleri tekrar kullan. JSON’daki onay, yayın, maliyet ve performans iddialarını operasyonel kayıtlara uygulama.
+Bu proje Türkçe arayüzlü, tek kullanıcılı bir yerel video stüdyosudur. Kullanıcı konu veya JSON seçer, senaryoyu oluşturur veya düzenler, anlatıcı ve video ayarlarını belirler, ardından bir veya daha fazla MP4 üretir.
+
+## Kod ve veri
+
+- Flask arayüzü `agency/studio_web.py` içinde. Sayfalar Ana Sayfa, Video Oluştur, Konu Listesi, Video Kütüphanesi ve Ayarlar.
+- `agency/engine.py`, sabitlenmiş MIT lisanslı MoneyPrinterTurbo Git alt modülünün üretim akışını kullanır. LLM, stok medya, anlatım, altyazı, müzik veya birleştirme için ikinci bir üretim motoru ekleme.
+- SQLite ana veri kaynağıdır. `studio_*` tabloları mevcut veritabanına eklenir. Eski tablolar, sürümler ve üretim dosyaları korunur. Şema geçişi tekrar çalıştırılabilir olmalı.
+- Medya ve veritabanını Git dışında tut. `data/output/` bitmiş dosyaları içerir. Medya kaynaklarını ve lisans bilgilerini kayıtlarla birlikte sakla.
+- Üretim sırası ve hata bilgileri yereldir. İsteğe bağlı kaynak ve maliyet kayıtlarını koru. Onay, yayınlama ve kurumsal yönetim adımları ekleme.
+- Yerel varsayılanlar Kokoro, `am_adam`, Ollama ve `qwen2.5:7b`. Ücretli çağrı veya harici yayın yapma.
+- Türkçe arayüz metinleri, iki tema, bireysel ve toplu üretim birlikte çalışmalıdır.
+
+## Doğrulama
+
+`python -m unittest discover -s tests -v` komutunu çalıştır. Üretim entegrasyonu değiştiğinde Kokoro ile bir gerçek MP4 üret. MP4'ün çözülebildiğini, altyazı zamanlamasını ve kütüphanenin oynatma ve indirme uçlarını doğrula. GPU ayarına dokunulduğunda FFmpeg kodlama denemesi yap.

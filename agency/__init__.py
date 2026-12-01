@@ -1,1 +1,1 @@
-"""Local AI Media Agency."""
+"""Tek kullanıcılı yerel AI Video Stüdyosu."""

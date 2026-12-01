@@ -1,4 +1,18 @@
+# Kurulum: uv pip install --overrides vendor/MoneyPrinterTurbo/requirements-security.txt -r requirements.txt
 Flask==3.1.3
 Pillow==13.0.0
 imageio-ffmpeg==0.6.0
-tzdata==2026.2
+moviepy==2.2.1
+edge-tts==7.3.1
+openai==2.24.0
+toml==0.10.2
+loguru==0.7.3
+requests==2.33.1
+pydantic>=2.10,<3
+filelock>=4.2.1,<5
+pydub==0.25.1
+PyJWT[crypto]>=2.10.1,<3
+redis==5.2.0
+packaging==24.2
+khatt[video]==0.4.0
+audioop-lts==0.2.2; python_version >= "3.13"
