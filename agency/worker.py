@@ -37,10 +37,25 @@ def run_once(store):
     thread = Thread(target=heartbeat, daemon=True)
     thread.start()
     error, files = None, []
+    payload = job["payload"]
+    experimental = payload["settings"].get("renderer") == "hyperframes"
+
+    def advance(percent, label):
+        with store.connection(write=True) as db:
+            db.execute("""INSERT INTO studio_job_progress(job_id,percent,label)
+                          SELECT id,?,? FROM studio_jobs WHERE id=? AND token=? AND status='running'
+                          ON CONFLICT(job_id) DO UPDATE SET percent=excluded.percent,label=excluded.label""",
+                       (percent, label, job["id"], job["token"]))
+
     try:
-        directory = store.output / f"{job['id']:05d}-{job['token'][:8]}"
-        directory.mkdir()
-        result = run_engine(store, "video", job["payload"], output=directory)
+        root = store.data / "experiments" / "hyperframes" if experimental else store.output
+        directory = root / f"{job['id']:05d}-{job['token'][:8]}"
+        directory.mkdir(parents=True)
+        if experimental:
+            from .hyperframes import render
+            result = render(payload, directory, advance, snapshot=bool(payload["source"].get("hyperframes", {}).get("example")))
+        else:
+            result = run_engine(store, "video", payload, output=directory)
         for item in result["videos"]:
             files.append((store.relative(directory / item["mp4"]),
                           store.relative(directory / item["subtitles"]) if item["subtitles"] else None,
@@ -54,6 +69,8 @@ def run_once(store):
         if db.execute("""UPDATE studio_jobs SET status=?,finished=?,error=?,lease_until=NULL,token=NULL
                          WHERE id=? AND token=?""",
                       ("failed" if error else "completed", time.time(), error, job["id"], job["token"])).rowcount:
+            if experimental and not error:
+                db.execute("UPDATE studio_job_progress SET percent=100 WHERE job_id=?", (job["id"],))
             for file in files:
                 db.execute("""INSERT INTO studio_videos(job_id,title,mp4,subtitles,poster,duration,created)
                               VALUES(?,?,?,?,?,?,?)""", (job["id"], job["payload"]["title"], *file, time.time()))

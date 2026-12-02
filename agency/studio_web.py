@@ -83,7 +83,8 @@ def create_app(store):
                 if picked:
                     context["form_settings"] = {**context["form_settings"], **picked["options"]}
             if page == "videos":
-                context["jobs"] = [unpack(row) for row in db.execute("SELECT * FROM studio_jobs ORDER BY id DESC LIMIT 12")]
+                context["jobs"] = [unpack(row) for row in db.execute("""SELECT j.*,p.percent,p.label FROM studio_jobs j
+                                   LEFT JOIN studio_job_progress p ON p.job_id=j.id ORDER BY j.id DESC LIMIT 12""")]
                 context["busy"] = db.execute("SELECT 1 FROM studio_jobs WHERE status IN ('queued','running')").fetchone()
                 context["videos"] = rows(db, """SELECT v.*,j.cost_microusd FROM studio_videos v
                                                 LEFT JOIN studio_jobs j ON j.id=v.job_id
@@ -151,12 +152,20 @@ def create_app(store):
                     existing = topic(db, ident) if ident else None
                     options = read_settings(form, topic_settings(db, existing) if existing else preferences(db))
                 if action == "preview":
+                    if options["renderer"] == "hyperframes":
+                        voice = options["voice"] if options["voice"].startswith(("am_", "af_", "bm_", "bf_")) else "am_adam"
+                        options = {**options, "language": "en", "narrator": "kokoro", "voice": voice}
                     sample = ("This is how the selected narrator sounds at this speed."
                               if options["language"] == "en" else "Bu, seçilen anlatıcının bu hızdaki örnek sesidir.")
                     audio = run_engine(store, "preview", {"script": sample, "settings": options})
                     return send_file(BytesIO(audio), mimetype="audio/mpeg", max_age=0)
                 title, script = form.get("title", ""), form.get("script", "")
                 source = {**(existing["source"] if existing else {}), "notes": form.get("notes", "")[:6000]}
+                if options["renderer"] == "hyperframes" and "animation_code" in form:
+                    from .hyperframes import validate_options
+                    source["hyperframes"] = {**source.get("hyperframes", {}),
+                                             "code": form["animation_code"], "sfx": form.get("animation_sfx") == "yes"}
+                    validate_options(source)
                 source["studio_scene_overrides"] = scene_overrides(form, {"script": script, "source": source})
                 with store.connection(write=True) as db:
                     if existing and topic(db, ident)["version"] != form.get("version", existing["version"], type=int):

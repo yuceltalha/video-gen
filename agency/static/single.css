@@ -564,3 +564,7 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+.job-progress progress {
+  width: min(100%, 26rem);
+  accent-color: var(--accent);
+}

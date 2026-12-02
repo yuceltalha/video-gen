@@ -74,6 +74,8 @@ Sahnelerde isteğe bağlı `media_id`, aynı yerel medya kütüphanesindeki dosy
 
 ## Test ve lisans
 
+Deney dalında **Video Oluştur → Üretim motoru → HyperFrames · Deneysel** seçeneği bulunur. Kokoro ve Docker Desktop ile yerelde çalışır. Ayrıntılar, örnek JSON ve kurulum [HyperFrames deney notlarında](docs/hyperframes-experiment.md).
+
 ```powershell
 .venv\Scripts\python -m unittest discover -s tests -v
 ```

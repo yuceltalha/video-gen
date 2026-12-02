@@ -13,6 +13,7 @@ DEFAULTS = {
     "resolution": "1080", "aspect": "9:16", "fps": 30, "subtitles": True, "gpu": "auto",
     "stock": "auto", "transition": "FadeIn", "music": "", "theme": "light",
     "fit": "cover", "motion": "zoom", "captions": "sentence", "music_gain": .12,
+    "renderer": "moneyprinterturbo",
 }
 PORTABLE_SETTINGS = set(DEFAULTS) - {"theme", "music"}
 SETTINGS_KEYS = set(DEFAULTS) | {"visuals"}
@@ -213,6 +214,11 @@ def imported_records(raw):
             if "query" in patch:
                 text(patch["query"], "Stok araması", 180, optional=True)
         script = text(record.get("script", "\n\n".join(parts)), "Senaryo", 12000, optional=True)
+        studio_settings = record.get("studio_settings")
+        if "hyperframes" in record or (isinstance(studio_settings, dict)
+                                       and studio_settings.get("renderer") == "hyperframes"):
+            from .hyperframes import validate_options
+            validate_options(record)
         yield identity, title, script, record
 
 
@@ -370,10 +376,16 @@ def enqueue(db, ids, override=None):
             raise StudioError(f"{item['title']} için önce bir senaryo yaz.")
         settings = {**topic_settings(db, item), **(override or {})}
         scenes = build_scenes(item)
-        for scene in scenes:
-            asset = scene.get("media_id")
-            if asset and not db.execute("SELECT 1 FROM studio_assets WHERE kind='visual' AND id=?", (asset,)).fetchone():
-                raise StudioError(f"{scene['title']} için seçilen medya bu kütüphanede bulunamadı.")
+        if settings["renderer"] == "hyperframes":
+            from .hyperframes import validate_options
+            validate_options(item["source"])
+            if not 1 <= len(scenes) <= 20:
+                raise StudioError("HyperFrames için 1–20 İngilizce sahne gerekli.")
+        else:
+            for scene in scenes:
+                asset = scene.get("media_id")
+                if asset and not db.execute("SELECT 1 FROM studio_assets WHERE kind='visual' AND id=?", (asset,)).fetchone():
+                    raise StudioError(f"{scene['title']} için seçilen medya bu kütüphanede bulunamadı.")
         payload = json_text({**item, "settings": settings, "scenes": scenes})
         exists = db.execute("""SELECT 1 FROM studio_jobs WHERE topic_id=? AND version=? AND payload=?
                               AND status IN ('queued','running')""", (topic_id, item["version"], payload)).fetchone()

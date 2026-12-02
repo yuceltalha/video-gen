@@ -88,7 +88,12 @@
 <section class="card jobs">
   <h2>Üretim durumu</h2>
   {% for work in jobs %}
-  <div class="job"><div><strong>{{ work.payload.title }}</strong>{% if work.error %}<p>{{ work.error }}</p>{% endif %}</div>
+  <div class="job"><div><strong>{{ work.payload.title }}</strong>
+    {% if work.error %}<p>{{ work.error }}</p>{% endif %}
+    {% if work.status == 'running' and work.percent is not none %}
+      <label class="job-progress">{{ work.label }} · %{{ work.percent }}<progress value="{{ work.percent }}" max="100"></progress></label>
+    {% endif %}
+  </div>
   <span class="badge {{ 'good' if work.status == 'completed' else ('bad' if work.status == 'failed' else '') }}">{{ {'queued':'Kuyrukta','running':'Üretiliyor','completed':'Tamamlandı','failed':'Başarısız'}[work.status] }}</span></div>
   {% endfor %}
 </section>

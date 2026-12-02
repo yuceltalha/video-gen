@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "videos": [
+    {
+      "id": "hf-knuckles",
+      "topic": "What Happens When You Crack Your Knuckles?",
+      "studio_settings": {"renderer": "hyperframes", "voice": "am_adam", "rate": 0.95},
+      "hyperframes": {"example": "knuckles", "sfx": true},
+      "scenes": [
+        {
+          "title": "The click",
+          "script": "Listen to your knuckles for a second. That sharp pop sounds enormous for such a tiny joint. So what just happened inside your hand?",
+          "visual": {"shot": "Push in on a scientist bending a finger beside a lab monitor.", "effects": [{"type": "tick", "at": 0.53}]}
+        },
+        {
+          "title": "The gap",
+          "script": "Inside each knuckle, the ends of two bones meet in a pocket of slippery joint fluid. As the surfaces pull apart, the pressure between them drops.",
+          "visual": {"shot": "Frame the two bone ends apart on a teal cross-section. Arrows move outward.", "effects": [{"type": "pulse", "at": 0.71}]}
+        },
+        {
+          "title": "The cavity",
+          "script": "At the crack, a small gas cavity appears in the fluid. In one real-time MRI study, that cavity was still visible after the sound.",
+          "visual": {"shot": "Grow a bright edged pocket in the gap and radiate a brief pixel shockwave.", "effects": [{"type": "pop", "at": 0.53}]}
+        },
+        {
+          "title": "The reset",
+          "script": "That is why the next pop cannot usually happen right away. The joint needs time to reset. The sound is a tiny change in fluid taking center stage.",
+          "visual": {"shot": "Hold the cavity in view as a calm reset bar sweeps across the scanner."}
+        }
+      ]
+    },
+    {
+      "id": "hf-ocean",
+      "topic": "How the Internet Crosses Oceans",
+      "studio_settings": {"renderer": "hyperframes", "voice": "am_adam", "rate": 0.95},
+      "hyperframes": {"example": "ocean", "sfx": true},
+      "scenes": [
+        {
+          "title": "A photo leaves",
+          "script": "You send a photo to a friend across the ocean. Your phone sends it into a network on land, where its journey leads to the coast.",
+          "visual": {"shot": "A sender raises a phone above an evening quay. A small light leaves the shore.", "effects": [{"type": "tick", "at": 0.64}]}
+        },
+        {
+          "title": "Bits as light",
+          "script": "Under the waves, a cable carries the message through thin strands of glass. Equipment turns the information into light pulses that race along those fibers.",
+          "visual": {"shot": "Open a cable in close-up. Individual light packets streak along three glass threads.", "effects": [{"type": "pulse", "at": 0.54}]}
+        },
+        {
+          "title": "The deep relay",
+          "script": "The light grows weaker over very long distances. Repeaters along the seabed cable boost the optical signal, so it can keep traveling to the far shore.",
+          "visual": {"shot": "Track a dim pulse along the seafloor. A repeater flashes and sends the same pulse back out brighter.", "effects": [{"type": "pulse", "at": 0.53}]}
+        },
+        {
+          "title": "A photo arrives",
+          "script": "At a landing station, the cable meets the network on land again. Your friend's screen lights up. That ordinary notification just took a long trip underwater.",
+          "visual": {"shot": "The pulse arrives at the second harbor and a photo appears on the recipient's phone.", "effects": [{"type": "chime", "at": 0.64}]}
+        }
+      ]
+    },
+    {
+      "id": "hf-midnight-parcel",
+      "topic": "The Midnight Parcel",
+      "studio_settings": {"renderer": "hyperframes", "voice": "af_heart", "rate": 0.96},
+      "hyperframes": {"example": "parcel", "sfx": true},
+      "scenes": [
+        {
+          "title": "The last delivery",
+          "script": "Mira's last delivery was a warm little box. The label said, to the moon. She shrugged, tucked it under her arm, and pedaled uphill.",
+          "visual": {"shot": "Follow a red-hatted courier cycling through a moving violet street, parcel balanced behind her.", "effects": [{"type": "tick", "at": 0.28}]}
+        },
+        {
+          "title": "A light in the dome",
+          "script": "At the old observatory, the door swung open on its own. There was no one inside, just a round window and a desk waiting in the dark.",
+          "visual": {"shot": "Mira climbs to the deserted dome and notices a small light behind the door.", "effects": [{"type": "tick", "at": 0.72}]}
+        },
+        {
+          "title": "The street in the box",
+          "script": "She opened the box. Inside was a tiny copy of her street, complete with a moon and a courier in the same red hat. The little courier waved.",
+          "visual": {"shot": "The lid hinges back. A miniature block rises out of the glowing box beneath the window.", "effects": [{"type": "chime", "at": 0.55}]}
+        },
+        {
+          "title": "Someone waves back",
+          "script": "Mira waved back. Then the real moon rose. Beyond it, an enormous hand was lifting another lid. This time, she knew exactly who to wave to.",
+          "visual": {"shot": "Reveal a giant hand above the skyline. The same red-hatted courier waves up from the street.", "effects": [{"type": "chime", "at": 0.45}]}
+        }
+      ]
+    }
+  ]
+}

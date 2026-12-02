@@ -7,6 +7,12 @@ if (selectAll) {
   });
 }
 const narrator = document.querySelector("[data-narrator]");
+const renderer = document.querySelector("[data-renderer]");
+if (renderer) {
+  renderer.addEventListener("change", () => {
+    document.querySelector("[data-animation-options]").hidden = renderer.value !== "hyperframes";
+  });
+}
 if (narrator) {
   const list = document.querySelector("#voices");
   const voices = JSON.parse(list.dataset.voices);

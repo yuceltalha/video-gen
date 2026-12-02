@@ -1,0 +1,9 @@
+{
+  "name": "video-gen-hyperframes-experiment",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "gsap": "3.14.2",
+    "hyperframes": "0.10.9"
+  }
+}

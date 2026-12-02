@@ -60,6 +60,22 @@
           </section>
           <section class="card options">
             <h2>Üretim ayarları</h2>
+            <label>Üretim motoru
+              <select name="renderer" data-renderer>
+                <option value="moneyprinterturbo" {% if form_settings.renderer == 'moneyprinterturbo' %}selected{% endif %}>MoneyPrinterTurbo</option>
+                <option value="hyperframes" {% if form_settings.renderer == 'hyperframes' %}selected{% endif %}>HyperFrames · Deneysel</option>
+              </select>
+            </label>
+            {% set animation = item.source.hyperframes|default({}) if item else {} %}
+            <details data-animation-options {% if form_settings.renderer != 'hyperframes' %}hidden{% endif %}>
+              <summary>Prosedürel animasyon ayarları</summary>
+              <p>İngilizce Kokoro anlatımı · 1080 × 1920 · 30 FPS</p>
+              <label>Animasyon JavaScript’i
+                <textarea name="animation_code" rows="6" maxlength="100000" spellcheck="false"
+                          placeholder="window.paintScene = (ctx, scene, seconds, progress, pixels) => { … }">{{ animation.code|default('') }}</textarea>
+              </label>
+              <label class="check"><input type="checkbox" name="animation_sfx" value="yes" {% if animation.sfx %}checked{% endif %}> JSON sahnelerindeki ses efektlerini kullan</label>
+            </details>
             {{ ui.options(form_settings, services) }}
             <button class="button ghost" formaction="{{ url_for('action', action='preview') }}"
                     formtarget="_blank" formnovalidate data-voice-preview>Sesi dinle</button>

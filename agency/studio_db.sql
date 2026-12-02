@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS studio_jobs (
     error TEXT, cost_microusd INTEGER NOT NULL DEFAULT 0, token TEXT
 );
 CREATE INDEX IF NOT EXISTS studio_job_queue ON studio_jobs(status,id);
+CREATE TABLE IF NOT EXISTS studio_job_progress (
+    job_id INTEGER PRIMARY KEY REFERENCES studio_jobs(id), percent INTEGER NOT NULL, label TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS studio_videos (
     id INTEGER PRIMARY KEY, job_id INTEGER REFERENCES studio_jobs(id), title TEXT NOT NULL,
     mp4 TEXT NOT NULL UNIQUE, subtitles TEXT, poster TEXT, duration REAL, created REAL NOT NULL

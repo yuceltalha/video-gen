@@ -11,7 +11,7 @@ CHOICES = {"language": ("en", "tr"), "narrator": tuple(NARRATORS), "resolution":
            "aspect": ("9:16", "16:9", "1:1"), "gpu": ("auto", "cpu", "nvenc"),
            "stock": ("auto", "local", "pexels", "pixabay"), "transition": tuple(TRANSITIONS),
            "theme": ("light", "dark"), "fit": ("cover", "contain"), "motion": ("zoom", "static"),
-           "captions": ("sentence", "word_by_word")}
+           "captions": ("sentence", "word_by_word"), "renderer": ("moneyprinterturbo", "hyperframes")}
 
 
 def read_settings(form, current):
